@@ -1,6 +1,7 @@
 import { LeaveType, User } from '../models/index.js';
 import AppError from '../utils/AppError.js';
 import { escapeRegex } from '../utils/paginationUtils.js';
+import { getYearFromDate } from '../utils/dateUtils.js';
 
 export const listLeaveTypes = async ({ activeOnly = false } = {}) => {
   const filter = activeOnly ? { isActive: true } : {};
@@ -30,13 +31,22 @@ export const createLeaveType = async ({
     isActive: true,
   });
 
-  // Initialize balance entry on all existing users
+  const currentYear = getYearFromDate();
+
+  // Initialize balance entry for current year on all existing users
   await User.updateMany(
-    { 'leaveBalances.leaveType': { $ne: leaveType._id } },
+    {
+      leaveBalances: {
+        $not: {
+          $elemMatch: { leaveType: leaveType._id, year: currentYear },
+        },
+      },
+    },
     {
       $push: {
         leaveBalances: {
           leaveType: leaveType._id,
+          year: currentYear,
           allocated: Number(yearlyLimit),
           used: 0,
         },
@@ -74,9 +84,15 @@ export const updateLeaveType = async (id, payload) => {
   await leaveType.save();
 
   if (payload.yearlyLimit !== undefined && Number(payload.yearlyLimit) !== previousLimit) {
+    const currentYear = getYearFromDate();
     await User.updateMany(
-      { 'leaveBalances.leaveType': leaveType._id },
-      { $set: { 'leaveBalances.$.allocated': leaveType.yearlyLimit } }
+      {},
+      { $set: { 'leaveBalances.$[elem].allocated': leaveType.yearlyLimit } },
+      {
+        arrayFilters: [
+          { 'elem.leaveType': leaveType._id, 'elem.year': currentYear },
+        ],
+      }
     );
   }
 

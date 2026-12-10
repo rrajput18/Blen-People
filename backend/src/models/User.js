@@ -1,22 +1,30 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { isValidEmail, isValidPhone } from '../utils/validationUtils.js';
 
 const leaveBalanceSchema = new mongoose.Schema(
   {
     leaveType: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'LeaveType',
-      required: true,
+      required: [true, 'Leave type reference is required'],
+    },
+    year: {
+      type: Number,
+      required: [true, 'Leave balance year is required'],
+      min: [2000, 'Year must be 2000 or later'],
+      max: [2100, 'Year must be 2100 or earlier'],
+      default: () => new Date().getUTCFullYear(),
     },
     allocated: {
       type: Number,
-      required: true,
-      min: 0,
+      required: [true, 'Allocated leave days are required'],
+      min: [0, 'Allocated leave cannot be negative'],
     },
     used: {
       type: Number,
       default: 0,
-      min: 0,
+      min: [0, 'Used leave cannot be negative'],
     },
   },
   { _id: false }
@@ -28,6 +36,8 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Name is required'],
       trim: true,
+      minlength: [2, 'Name must be at least 2 characters'],
+      maxlength: [100, 'Name cannot exceed 100 characters'],
     },
     email: {
       type: String,
@@ -35,7 +45,10 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email address'],
+      validate: {
+        validator: isValidEmail,
+        message: 'Please provide a valid email address',
+      },
     },
     password: {
       type: String,
@@ -47,6 +60,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: '',
+      validate: {
+        validator: isValidPhone,
+        message: 'Please provide a valid phone number',
+      },
     },
     department: {
       type: mongoose.Schema.Types.ObjectId,
@@ -56,6 +73,7 @@ const userSchema = new mongoose.Schema(
     designation: {
       type: String,
       trim: true,
+      maxlength: [100, 'Designation cannot exceed 100 characters'],
       default: '',
     },
     role: {
@@ -70,6 +88,13 @@ const userSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       default: null,
+      validate: {
+        validator: function notSelfManager(value) {
+          if (!value || !this._id) return true;
+          return value.toString() !== this._id.toString();
+        },
+        message: 'An employee cannot be assigned as their own manager',
+      },
     },
     joiningDate: {
       type: Date,
@@ -93,6 +118,7 @@ const userSchema = new mongoose.Schema(
 userSchema.index({ manager: 1, status: 1 });
 userSchema.index({ department: 1, status: 1 });
 userSchema.index({ role: 1, status: 1 });
+userSchema.index({ status: 1, createdAt: -1 });
 
 userSchema.pre('save', async function hashPassword(next) {
   if (!this.isModified('password')) {
@@ -105,6 +131,34 @@ userSchema.pre('save', async function hashPassword(next) {
 
 userSchema.methods.comparePassword = async function comparePassword(candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
+};
+
+userSchema.methods.isActiveUser = function isActiveUser() {
+  return this.status === 'active';
+};
+
+userSchema.methods.getLeaveBalance = function getLeaveBalance(
+  leaveTypeId,
+  year = new Date().getUTCFullYear()
+) {
+  const entry = this.leaveBalances.find((bal) => {
+    const typeId = bal.leaveType?._id?.toString() || bal.leaveType?.toString();
+    return typeId === leaveTypeId.toString() && bal.year === year;
+  });
+
+  if (!entry) {
+    return { allocated: 0, used: 0, remaining: 0 };
+  }
+
+  return {
+    allocated: entry.allocated,
+    used: entry.used,
+    remaining: Math.max(0, entry.allocated - entry.used),
+  };
+};
+
+userSchema.statics.findActive = function findActive(filter = {}) {
+  return this.find({ ...filter, status: 'active' });
 };
 
 const User = mongoose.model('User', userSchema);

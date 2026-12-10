@@ -6,6 +6,7 @@ import {
   escapeRegex,
   getPaginationParams,
 } from '../utils/paginationUtils.js';
+import { getYearFromDate } from '../utils/dateUtils.js';
 
 const populateEmployeeQuery = (query) =>
   query
@@ -113,9 +114,11 @@ export const createEmployee = async (payload) => {
 
   await validateReferences({ department: departmentId, manager: managerId });
 
-  const leaveTypes = await LeaveType.find({ isActive: true });
+  const leaveTypes = await LeaveType.findActive();
+  const currentYear = getYearFromDate();
   const leaveBalances = leaveTypes.map((lt) => ({
     leaveType: lt._id,
+    year: currentYear,
     allocated: lt.yearlyLimit,
     used: 0,
   }));

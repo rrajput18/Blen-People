@@ -1,4 +1,6 @@
 import mongoose from 'mongoose';
+import { isValidDateYMD } from '../utils/validationUtils.js';
+import { formatWorkingHours } from '../utils/dateUtils.js';
 
 const attendanceSchema = new mongoose.Schema(
   {
@@ -9,8 +11,11 @@ const attendanceSchema = new mongoose.Schema(
     },
     date: {
       type: String,
-      required: [true, 'Date is required'],
-      match: [/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format'],
+      required: [true, 'Attendance date is required'],
+      validate: {
+        validator: isValidDateYMD,
+        message: 'Date must be a valid calendar date in YYYY-MM-DD format',
+      },
     },
     checkInTime: {
       type: Date,
@@ -19,11 +24,18 @@ const attendanceSchema = new mongoose.Schema(
     checkOutTime: {
       type: Date,
       default: null,
+      validate: {
+        validator: function checkOutAfterCheckIn(value) {
+          if (!value || !this.checkInTime) return true;
+          return new Date(value) >= new Date(this.checkInTime);
+        },
+        message: 'Check-out time cannot be earlier than check-in time',
+      },
     },
     workingMinutes: {
       type: Number,
       default: 0,
-      min: 0,
+      min: [0, 'Working minutes cannot be negative'],
     },
     status: {
       type: String,
@@ -36,14 +48,22 @@ const attendanceSchema = new mongoose.Schema(
     notes: {
       type: String,
       trim: true,
+      maxlength: [300, 'Notes cannot exceed 300 characters'],
       default: '',
     },
   },
   {
     timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
   }
 );
 
+attendanceSchema.virtual('workingHoursFormatted').get(function getFormattedHours() {
+  return formatWorkingHours(this.workingMinutes);
+});
+
+// Enforces one attendance record per employee per working date
 attendanceSchema.index({ employee: 1, date: 1 }, { unique: true });
 attendanceSchema.index({ date: 1, status: 1 });
 attendanceSchema.index({ employee: 1, date: -1 });

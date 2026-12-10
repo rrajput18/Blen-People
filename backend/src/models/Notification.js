@@ -11,11 +11,13 @@ const notificationSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Title is required'],
       trim: true,
+      maxlength: [120, 'Title cannot exceed 120 characters'],
     },
     message: {
       type: String,
       required: [true, 'Message is required'],
       trim: true,
+      maxlength: [500, 'Message cannot exceed 500 characters'],
     },
     type: {
       type: String,
@@ -31,6 +33,11 @@ const notificationSchema = new mongoose.Schema(
     },
     relatedId: {
       type: mongoose.Schema.Types.ObjectId,
+      default: null,
+    },
+    relatedModel: {
+      type: String,
+      enum: ['LeaveRequest', 'Attendance', null],
       default: null,
     },
     isRead: {
