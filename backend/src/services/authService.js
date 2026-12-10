@@ -1,0 +1,59 @@
+import jwt from 'jsonwebtoken';
+import env from '../config/env.js';
+import { User } from '../models/index.js';
+import AppError from '../utils/AppError.js';
+
+const signToken = (user) => {
+  return jwt.sign({ id: user._id, role: user.role }, env.jwtSecret, {
+    expiresIn: env.jwtExpiresIn,
+  });
+};
+
+const formatAuthUser = (userDoc) => {
+  const userObj = userDoc.toObject ? userDoc.toObject() : { ...userDoc };
+  delete userObj.password;
+  return userObj;
+};
+
+export const loginUser = async ({ email, password }) => {
+  const normalizedEmail = String(email).trim().toLowerCase();
+
+  const user = await User.findOne({ email: normalizedEmail })
+    .select('+password')
+    .populate('department', 'name code isActive')
+    .populate('manager', 'name email designation')
+    .populate('leaveBalances.leaveType', 'name code yearlyLimit isPaid isActive');
+
+  if (!user) {
+    throw new AppError('Invalid email or password', 401);
+  }
+
+  if (user.status !== 'active') {
+    throw new AppError('Your account has been deactivated. Contact an administrator.', 403);
+  }
+
+  const isPasswordMatch = await user.comparePassword(password);
+  if (!isPasswordMatch) {
+    throw new AppError('Invalid email or password', 401);
+  }
+
+  const token = signToken(user);
+
+  return {
+    token,
+    user: formatAuthUser(user),
+  };
+};
+
+export const getCurrentUser = async (userId) => {
+  const user = await User.findById(userId)
+    .populate('department', 'name code isActive')
+    .populate('manager', 'name email designation')
+    .populate('leaveBalances.leaveType', 'name code yearlyLimit isPaid isActive');
+
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  return formatAuthUser(user);
+};
