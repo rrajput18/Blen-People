@@ -4,6 +4,7 @@ import {
   checkInEmployee,
   checkOutEmployee,
   getMyAttendanceHistory,
+  getTodayAttendance,
   listAttendanceRecords,
 } from '../services/attendanceService.js';
 
@@ -24,6 +25,16 @@ export const checkOut = asyncHandler(async (req, res) => {
     statusCode: 200,
     message: 'Checked out successfully',
     data: attendance,
+  });
+});
+
+export const getMyTodayAttendance = asyncHandler(async (req, res) => {
+  const data = await getTodayAttendance(req.user._id);
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: "Today's attendance status fetched successfully",
+    data,
   });
 });
 

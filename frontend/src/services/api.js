@@ -24,8 +24,19 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    const status = error.response?.status || 0;
+    const requestUrl = error.config?.url || '';
+
+    if (status === 401 && !requestUrl.includes('/auth/login')) {
+      localStorage.removeItem('blen_token');
+      localStorage.removeItem('blen_user');
+      if (window.location.pathname !== '/login') {
+        window.location.assign('/login');
+      }
+    }
+
     const normalizedError = {
-      status: error.response?.status || 0,
+      status,
       message:
         error.response?.data?.message ||
         error.message ||

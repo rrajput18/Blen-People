@@ -98,34 +98,73 @@ export const checkOutEmployee = async (employeeId, { notes } = {}) => {
   const now = new Date();
   const todayDate = getDateYMDInTimezone(now, env.companyTimezone);
 
-  const attendance = await Attendance.findOne({
+  const existing = await Attendance.findOne({
     employee: employeeId,
     date: todayDate,
   });
 
-  if (!attendance || !attendance.checkInTime) {
+  if (!existing || !existing.checkInTime) {
     throw new AppError('Cannot check out before checking in', 400);
   }
 
-  if (attendance.checkOutTime) {
+  if (existing.checkOutTime) {
     throw new AppError('You have already checked out today', 409);
   }
 
-  const workingMinutes = calculateWorkingMinutes(attendance.checkInTime, now);
+  const workingMinutes = calculateWorkingMinutes(existing.checkInTime, now);
+  const nextStatus =
+    workingMinutes < env.halfDayMaxMinutes ? 'Half Day' : existing.status;
 
-  attendance.checkOutTime = now;
-  attendance.workingMinutes = workingMinutes;
-  if (workingMinutes < env.halfDayMaxMinutes) {
-    attendance.status = 'Half Day';
-  }
+  let nextNotes = existing.notes;
   if (notes !== undefined && notes.trim()) {
-    attendance.notes = attendance.notes
-      ? `${attendance.notes} | ${notes.trim()}`
+    nextNotes = existing.notes
+      ? `${existing.notes} | ${notes.trim()}`
       : notes.trim();
   }
 
-  await attendance.save();
-  return attendance;
+  const updated = await Attendance.findOneAndUpdate(
+    {
+      _id: existing._id,
+      checkInTime: { $ne: null },
+      checkOutTime: null,
+    },
+    {
+      $set: {
+        checkOutTime: now,
+        workingMinutes,
+        status: nextStatus,
+        notes: nextNotes,
+      },
+    },
+    { new: true, runValidators: true }
+  );
+
+  if (!updated) {
+    throw new AppError('You have already checked out today', 409);
+  }
+
+  return updated;
+};
+
+export const getTodayAttendance = async (employeeId) => {
+  const todayDate = getDateYMDInTimezone(new Date(), env.companyTimezone);
+  const record = await Attendance.findOne({
+    employee: employeeId,
+    date: todayDate,
+  });
+
+  return {
+    date: todayDate,
+    timezone: env.companyTimezone,
+    shiftRules: {
+      shiftStart: `${String(env.shiftStartHour).padStart(2, '0')}:${String(
+        env.shiftStartMinute
+      ).padStart(2, '0')}`,
+      lateGraceMinutes: env.lateGraceMinutes,
+      halfDayMaxMinutes: env.halfDayMaxMinutes,
+    },
+    record,
+  };
 };
 
 export const getMyAttendanceHistory = async (employeeId, query = {}) => {

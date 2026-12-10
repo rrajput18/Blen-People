@@ -4,6 +4,7 @@ import {
   checkOut,
   getAllAttendance,
   getMyAttendance,
+  getMyTodayAttendance,
 } from '../controllers/attendanceController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { authorize } from '../middleware/rbacMiddleware.js';
@@ -20,6 +21,7 @@ router.use(protect);
 
 router.post('/check-in', checkInValidator, validateRequest, checkIn);
 router.post('/check-out', checkOutValidator, validateRequest, checkOut);
+router.get('/my/today', getMyTodayAttendance);
 router.get('/my', attendanceFilterValidator, validateRequest, getMyAttendance);
 router.get(
   '/',

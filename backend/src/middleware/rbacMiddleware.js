@@ -19,7 +19,10 @@ export const authorize = (...allowedRoles) => {
 };
 
 export const getTeamEmployeeIds = async (managerId) => {
-  const teamMembers = await User.find({ manager: managerId }).select('_id');
+  const teamMembers = await User.find({
+    manager: managerId,
+    status: 'active',
+  }).select('_id');
   return teamMembers.map((member) => member._id);
 };
 
