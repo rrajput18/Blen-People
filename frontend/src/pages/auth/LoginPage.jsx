@@ -7,9 +7,9 @@ import useToast from '../../hooks/useToast';
 import ErrorAlert from '../../components/common/ErrorAlert';
 
 const getLandingPath = (role) => {
-  if (role === 'admin') return '/admin/employees';
-  if (role === 'manager') return '/manager/attendance';
-  return '/attendance/my';
+  if (role === 'admin') return '/admin/dashboard';
+  if (role === 'manager') return '/manager/dashboard';
+  return '/dashboard';
 };
 
 const DEMO_ACCOUNTS = [

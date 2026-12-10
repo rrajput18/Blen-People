@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Eye,
   Pencil,
@@ -16,7 +17,6 @@ import Loader from '../../components/common/Loader';
 import EmptyState from '../../components/common/EmptyState';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
-import EmployeeFormModal from '../../components/employees/EmployeeFormModal';
 import EmployeeDetailModal from '../../components/employees/EmployeeDetailModal';
 import {
   getEmployeeByIdRequest,
@@ -36,6 +36,7 @@ const INITIAL_FILTERS = {
 const EmployeesPage = () => {
   const { user: currentUser } = useAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const debouncedSearch = useDebounce(filters.search, 350);
@@ -44,24 +45,17 @@ const EmployeesPage = () => {
   const [employees, setEmployees] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [departments, setDepartments] = useState([]);
-  const [managers, setManagers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [formOpen, setFormOpen] = useState(false);
-  const [editingEmployee, setEditingEmployee] = useState(null);
   const [viewingEmployee, setViewingEmployee] = useState(null);
   const [togglingEmployee, setTogglingEmployee] = useState(null);
   const [toggleLoading, setToggleLoading] = useState(false);
 
   const fetchReferenceData = useCallback(async () => {
     try {
-      const [deptRes, mgrRes] = await Promise.all([
-        getDepartmentsRequest(false),
-        getEmployeesRequest({ status: 'active', limit: 100 }),
-      ]);
+      const deptRes = await getDepartmentsRequest(false);
       setDepartments(deptRes.data || []);
-      setManagers(mgrRes.data || []);
     } catch {
       // Reference errors surfaced cleanly in main fetch if persistent
     }
@@ -148,17 +142,13 @@ const EmployeesPage = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditingEmployee(null);
-            setFormOpen(true);
-          }}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
+        <Link
+          to="/admin/employees/new"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 transition-colors"
         >
           <Plus className="h-4 w-4" />
           Add Employee
-        </button>
+        </Link>
       </div>
 
       {/* Filters */}
@@ -322,10 +312,9 @@ const EmployeesPage = () => {
                             </button>
                             <button
                               type="button"
-                              onClick={() => {
-                                setEditingEmployee(emp);
-                                setFormOpen(true);
-                              }}
+                              onClick={() =>
+                                navigate(`/admin/employees/${emp._id}/edit`)
+                              }
                               className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
                             >
                               <Pencil className="h-3.5 w-3.5" />
@@ -359,20 +348,6 @@ const EmployeesPage = () => {
           </>
         )}
       </div>
-
-      <EmployeeFormModal
-        isOpen={formOpen}
-        onClose={() => {
-          setFormOpen(false);
-          setEditingEmployee(null);
-        }}
-        onSuccess={async () => {
-          await Promise.all([fetchEmployees(), fetchReferenceData()]);
-        }}
-        initialEmployee={editingEmployee}
-        departments={departments}
-        managers={managers}
-      />
 
       <EmployeeDetailModal
         isOpen={Boolean(viewingEmployee)}
