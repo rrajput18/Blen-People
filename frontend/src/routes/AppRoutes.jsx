@@ -3,7 +3,10 @@ import MainLayout from '../layouts/MainLayout';
 import LoginPage from '../pages/auth/LoginPage';
 import UnauthorizedPage from '../pages/auth/UnauthorizedPage';
 import MyAttendancePage from '../pages/employee/MyAttendancePage';
+import MyLeavesPage from '../pages/employee/MyLeavesPage';
 import AttendanceManagementPage from '../pages/shared/AttendanceManagementPage';
+import LeaveManagementPage from '../pages/shared/LeaveManagementPage';
+import LeaveTypesPage from '../pages/admin/LeaveTypesPage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import useAuth from '../hooks/useAuth';
@@ -30,6 +33,8 @@ const AppRoutes = () => {
       >
         <Route path="/" element={<RoleHomeRedirect />} />
         <Route path="/attendance/my" element={<MyAttendancePage />} />
+        <Route path="/leaves" element={<MyLeavesPage />} />
+
         <Route
           path="/manager/attendance"
           element={
@@ -39,10 +44,35 @@ const AppRoutes = () => {
           }
         />
         <Route
+          path="/manager/leaves"
+          element={
+            <RoleRoute allowedRoles={['manager']}>
+              <LeaveManagementPage mode="manager" />
+            </RoleRoute>
+          }
+        />
+
+        <Route
           path="/admin/attendance"
           element={
             <RoleRoute allowedRoles={['admin']}>
               <AttendanceManagementPage mode="admin" />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/admin/leaves"
+          element={
+            <RoleRoute allowedRoles={['admin']}>
+              <LeaveManagementPage mode="admin" />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/admin/leave-types"
+          element={
+            <RoleRoute allowedRoles={['admin']}>
+              <LeaveTypesPage />
             </RoleRoute>
           }
         />

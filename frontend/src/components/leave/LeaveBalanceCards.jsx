@@ -1,0 +1,62 @@
+import { CalendarCheck2 } from 'lucide-react';
+
+const LeaveBalanceCards = ({ leaveBalances = [] }) => {
+  const currentYear = new Date().getUTCFullYear();
+  const visibleBalances = leaveBalances.filter((bal) => {
+    const type = bal.leaveType;
+    const matchesYear = !bal.year || bal.year === currentYear;
+    return type && type.isActive !== false && matchesYear;
+  });
+
+  if (visibleBalances.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {visibleBalances.map((bal) => {
+        const type = bal.leaveType;
+        const isPaid = type?.isPaid !== false;
+        const remaining = Math.max(0, (bal.allocated || 0) - (bal.used || 0));
+
+        return (
+          <div
+            key={type._id || type.name}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                {type.name}
+              </span>
+              <span className="h-8 w-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <CalendarCheck2 className="h-4 w-4" />
+              </span>
+            </div>
+
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-slate-900">
+                {isPaid ? remaining : '∞'}
+              </span>
+              <span className="text-xs text-slate-500">
+                {isPaid ? 'days available' : 'unpaid policy'}
+              </span>
+            </div>
+
+            {isPaid ? (
+              <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>Allocated: {bal.allocated}</span>
+                <span>Used: {bal.used}</span>
+              </div>
+            ) : (
+              <div className="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                No yearly balance deduction
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+export default LeaveBalanceCards;

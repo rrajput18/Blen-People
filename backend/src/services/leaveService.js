@@ -14,6 +14,7 @@ import {
   escapeRegex,
   getPaginationParams,
 } from '../utils/paginationUtils.js';
+import { runInTransaction } from '../utils/transactionUtils.js';
 import { createNotification, createNotifications } from './notificationService.js';
 
 const populateLeaveQuery = (query) =>
@@ -52,8 +53,13 @@ const ensureNoOverlap = async ({
   }
 };
 
-const ensureAndGetBalanceEntry = async (userId, leaveTypeDoc, year) => {
-  const user = await User.findById(userId);
+const ensureAndGetBalanceEntry = async (
+  userId,
+  leaveTypeDoc,
+  year,
+  session = null
+) => {
+  const user = await User.findById(userId).session(session);
   if (!user) {
     throw new AppError('Employee not found', 404);
   }
@@ -69,7 +75,7 @@ const ensureAndGetBalanceEntry = async (userId, leaveTypeDoc, year) => {
       allocated: leaveTypeDoc.yearlyLimit,
       used: 0,
     });
-    await user.save();
+    await user.save({ session });
     balanceEntry = user.leaveBalances.find(
       (b) => b.leaveType.toString() === leaveTypeDoc._id.toString() && b.year === year
     );
@@ -345,12 +351,12 @@ export const updateLeaveRequest = async (leaveId, payload, currentUser) => {
   return populateLeaveQuery(LeaveRequest.findById(leave._id));
 };
 
-const verifyReviewerAuthority = async (leave, currentUser) => {
+const verifyReviewerAuthority = async (leave, currentUser, session = null) => {
   if (leave.employee.toString() === currentUser._id.toString()) {
     throw new AppError('You cannot approve or reject your own leave request', 403);
   }
 
-  const targetEmployee = await User.findById(leave.employee);
+  const targetEmployee = await User.findById(leave.employee).session(session);
   if (!targetEmployee) {
     throw new AppError('Employee associated with this leave request was not found', 404);
   }
@@ -371,70 +377,130 @@ const verifyReviewerAuthority = async (leave, currentUser) => {
 };
 
 export const approveLeaveRequest = async (leaveId, payload = {}, currentUser) => {
-  const leave = await LeaveRequest.findById(leaveId);
-  if (!leave) {
-    throw new AppError('Leave request not found', 404);
-  }
-
-  await verifyReviewerAuthority(leave, currentUser);
-
-  if (leave.status !== 'Pending') {
-    throw new AppError('Only pending leave requests can be approved', 400);
-  }
-
-  const leaveTypeDoc = await LeaveType.findById(leave.leaveType);
-  if (!leaveTypeDoc) {
-    throw new AppError('Leave type not found', 404);
-  }
-
-  if (leaveTypeDoc.isPaid) {
-    const { user, balanceEntry } = await ensureAndGetBalanceEntry(
-      leave.employee,
-      leaveTypeDoc,
-      leave.year
-    );
-
-    const remaining = balanceEntry.allocated - balanceEntry.used;
-    if (leave.totalDays > remaining) {
-      throw new AppError('Insufficient leave balance to approve this request', 400);
-    }
-
-    balanceEntry.used += leave.totalDays;
-    await user.save();
-  }
-
   const comment = (payload.reviewComment ?? payload.comment ?? '').trim();
 
-  leave.status = 'Approved';
-  leave.reviewedBy = currentUser._id;
-  leave.reviewComment = comment;
-  leave.reviewedAt = new Date();
-  await leave.save();
+  const approvedLeave = await runInTransaction(async (session) => {
+    const existing = await LeaveRequest.findById(leaveId).session(session);
+    if (!existing) {
+      throw new AppError('Leave request not found', 404);
+    }
+
+    await verifyReviewerAuthority(existing, currentUser, session);
+
+    if (existing.status !== 'Pending') {
+      throw new AppError('Only pending leave requests can be approved', 409);
+    }
+
+    const leaveTypeDoc = await LeaveType.findById(existing.leaveType).session(
+      session
+    );
+    if (!leaveTypeDoc) {
+      throw new AppError('Leave type not found', 404);
+    }
+
+    // Atomically claim the pending leave request first to prevent concurrent double-approvals
+    const claimed = await LeaveRequest.findOneAndUpdate(
+      { _id: leaveId, status: 'Pending' },
+      {
+        $set: {
+          status: 'Approved',
+          reviewedBy: currentUser._id,
+          reviewComment: comment,
+          reviewedAt: new Date(),
+        },
+      },
+      { new: true, session }
+    );
+
+    if (!claimed) {
+      throw new AppError('Leave request has already been processed', 409);
+    }
+
+    if (leaveTypeDoc.isPaid) {
+      await ensureAndGetBalanceEntry(
+        claimed.employee,
+        leaveTypeDoc,
+        claimed.year,
+        session
+      );
+
+      // Atomically deduct balance only if remaining >= claimed.totalDays
+      const updatedUser = await User.findOneAndUpdate(
+        {
+          _id: claimed.employee,
+          $expr: {
+            $gt: [
+              {
+                $size: {
+                  $filter: {
+                    input: '$leaveBalances',
+                    as: 'b',
+                    cond: {
+                      $and: [
+                        { $eq: ['$$b.leaveType', leaveTypeDoc._id] },
+                        { $eq: ['$$b.year', claimed.year] },
+                        {
+                          $gte: [
+                            { $subtract: ['$$b.allocated', '$$b.used'] },
+                            claimed.totalDays,
+                          ],
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+              0,
+            ],
+          },
+        },
+        {
+          $inc: { 'leaveBalances.$[elem].used': claimed.totalDays },
+        },
+        {
+          arrayFilters: [
+            { 'elem.leaveType': leaveTypeDoc._id, 'elem.year': claimed.year },
+          ],
+          new: true,
+          session,
+        }
+      );
+
+      if (!updatedUser) {
+        if (!session) {
+          // Compensating rollback when running on standalone MongoDB without transactions
+          await LeaveRequest.findByIdAndUpdate(claimed._id, {
+            $set: {
+              status: 'Pending',
+              reviewedBy: null,
+              reviewComment: '',
+              reviewedAt: null,
+            },
+          });
+        }
+        throw new AppError(
+          'Insufficient leave balance to approve this request',
+          400
+        );
+      }
+    }
+
+    return claimed;
+  });
 
   await createNotification({
-    recipient: leave.employee,
+    recipient: approvedLeave.employee,
     title: 'Leave Approved',
     message: 'Your leave request has been approved.',
     type: 'leave_approved',
-    relatedId: leave._id,
+    relatedId: approvedLeave._id,
     relatedModel: 'LeaveRequest',
   });
 
-  return populateLeaveQuery(LeaveRequest.findById(leave._id));
+  return populateLeaveQuery(LeaveRequest.findById(approvedLeave._id));
 };
 
 export const rejectLeaveRequest = async (leaveId, payload = {}, currentUser) => {
-  const leave = await LeaveRequest.findById(leaveId);
-  if (!leave) {
-    throw new AppError('Leave request not found', 404);
-  }
-
-  await verifyReviewerAuthority(leave, currentUser);
-
-  if (leave.status !== 'Pending') {
-    throw new AppError('Only pending leave requests can be rejected', 400);
-  }
-
   const rejectionReason = (
     payload.reviewComment ??
     payload.comment ??
@@ -446,73 +512,123 @@ export const rejectLeaveRequest = async (leaveId, payload = {}, currentUser) => 
     throw new AppError('Rejection reason is required', 400);
   }
 
-  leave.status = 'Rejected';
-  leave.reviewedBy = currentUser._id;
-  leave.reviewComment = rejectionReason;
-  leave.reviewedAt = new Date();
-  await leave.save();
-
-  await createNotification({
-    recipient: leave.employee,
-    title: 'Leave Rejected',
-    message: 'Your leave request has been rejected.',
-    type: 'leave_rejected',
-    relatedId: leave._id,
-    relatedModel: 'LeaveRequest',
-  });
-
-  return populateLeaveQuery(LeaveRequest.findById(leave._id));
-};
-
-export const cancelLeaveRequest = async (leaveId, currentUser) => {
-  const leave = await LeaveRequest.findById(leaveId);
-  if (!leave) {
+  const existing = await LeaveRequest.findById(leaveId);
+  if (!existing) {
     throw new AppError('Leave request not found', 404);
   }
 
-  if (leave.employee.toString() !== currentUser._id.toString()) {
-    throw new AppError('Access denied: you can only cancel your own leave requests', 403);
+  await verifyReviewerAuthority(existing, currentUser);
+
+  if (existing.status !== 'Pending') {
+    throw new AppError('Only pending leave requests can be rejected', 409);
   }
 
-  if (!['Pending', 'Approved'].includes(leave.status)) {
-    throw new AppError('Cannot cancel a rejected or already cancelled leave request', 400);
+  const rejectedLeave = await LeaveRequest.findOneAndUpdate(
+    { _id: leaveId, status: 'Pending' },
+    {
+      $set: {
+        status: 'Rejected',
+        reviewedBy: currentUser._id,
+        reviewComment: rejectionReason,
+        reviewedAt: new Date(),
+      },
+    },
+    { new: true }
+  );
+
+  if (!rejectedLeave) {
+    throw new AppError('Leave request has already been processed', 409);
   }
 
-  if (leave.status === 'Approved') {
-    const todayUTC = normalizeToUTCMidnight(new Date());
-    if (todayUTC >= leave.startDate) {
-      throw new AppError('Cannot cancel an approved leave that has already started', 400);
+  await createNotification({
+    recipient: rejectedLeave.employee,
+    title: 'Leave Rejected',
+    message: 'Your leave request has been rejected.',
+    type: 'leave_rejected',
+    relatedId: rejectedLeave._id,
+    relatedModel: 'LeaveRequest',
+  });
+
+  return populateLeaveQuery(LeaveRequest.findById(rejectedLeave._id));
+};
+
+export const cancelLeaveRequest = async (leaveId, currentUser) => {
+  const cancelledLeave = await runInTransaction(async (session) => {
+    const leave = await LeaveRequest.findById(leaveId).session(session);
+    if (!leave) {
+      throw new AppError('Leave request not found', 404);
     }
 
-    const leaveTypeDoc = await LeaveType.findById(leave.leaveType);
-    if (leaveTypeDoc?.isPaid) {
-      const user = await User.findById(leave.employee);
-      const balanceEntry = user?.leaveBalances.find(
-        (b) =>
-          b.leaveType.toString() === leaveTypeDoc._id.toString() &&
-          b.year === leave.year
+    if (leave.employee.toString() !== currentUser._id.toString()) {
+      throw new AppError(
+        'Access denied: you can only cancel your own leave requests',
+        403
       );
-      if (balanceEntry) {
-        balanceEntry.used = Math.max(0, balanceEntry.used - leave.totalDays);
-        await user.save();
+    }
+
+    if (!['Pending', 'Approved'].includes(leave.status)) {
+      throw new AppError(
+        'Cannot cancel a rejected or already cancelled leave request',
+        400
+      );
+    }
+
+    if (leave.status === 'Approved') {
+      const todayUTC = normalizeToUTCMidnight(new Date());
+      if (todayUTC >= leave.startDate) {
+        throw new AppError(
+          'Cannot cancel an approved leave that has already started',
+          400
+        );
       }
     }
-  }
 
-  leave.status = 'Cancelled';
-  await leave.save();
+    const previousStatus = leave.status;
 
-  const employeeDoc = await User.findById(leave.employee).select('name manager');
+    const updated = await LeaveRequest.findOneAndUpdate(
+      { _id: leaveId, status: previousStatus },
+      { $set: { status: 'Cancelled' } },
+      { new: true, session }
+    );
+
+    if (!updated) {
+      throw new AppError('Leave request status changed concurrently', 409);
+    }
+
+    if (previousStatus === 'Approved') {
+      const leaveTypeDoc = await LeaveType.findById(updated.leaveType).session(
+        session
+      );
+      if (leaveTypeDoc?.isPaid) {
+        await User.findOneAndUpdate(
+          { _id: updated.employee },
+          { $inc: { 'leaveBalances.$[elem].used': -updated.totalDays } },
+          {
+            arrayFilters: [
+              { 'elem.leaveType': leaveTypeDoc._id, 'elem.year': updated.year },
+            ],
+            session,
+          }
+        );
+      }
+    }
+
+    return updated;
+  });
+
+  const employeeDoc = await User.findById(cancelledLeave.employee).select(
+    'name manager'
+  );
   if (employeeDoc?.manager) {
     await createNotification({
       recipient: employeeDoc.manager,
       title: 'Leave Request Cancelled',
       message: `${employeeDoc.name} cancelled their leave request.`,
       type: 'leave_cancelled',
-      relatedId: leave._id,
+      relatedId: cancelledLeave._id,
       relatedModel: 'LeaveRequest',
     });
   }
 
-  return populateLeaveQuery(LeaveRequest.findById(leave._id));
+  return populateLeaveQuery(LeaveRequest.findById(cancelledLeave._id));
 };

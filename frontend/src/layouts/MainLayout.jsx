@@ -3,8 +3,11 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Building2,
   CalendarClock,
+  CalendarDays,
+  ClipboardCheck,
   LogOut,
   Menu,
+  SlidersHorizontal,
   Users,
   X,
 } from 'lucide-react';
@@ -12,31 +15,29 @@ import useAuth from '../hooks/useAuth';
 import useToast from '../hooks/useToast';
 
 const getNavItemsForRole = (role) => {
-  const items = [
-    {
-      label: 'My Attendance',
-      to: '/attendance/my',
-      icon: CalendarClock,
-    },
-  ];
+  if (role === 'admin') {
+    return [
+      { label: 'All Attendance', to: '/admin/attendance', icon: Building2 },
+      { label: 'All Leave Requests', to: '/admin/leaves', icon: ClipboardCheck },
+      { label: 'Leave Types', to: '/admin/leave-types', icon: SlidersHorizontal },
+      { label: 'My Attendance', to: '/attendance/my', icon: CalendarClock },
+      { label: 'My Leaves', to: '/leaves', icon: CalendarDays },
+    ];
+  }
 
   if (role === 'manager') {
-    items.push({
-      label: 'Team Attendance',
-      to: '/manager/attendance',
-      icon: Users,
-    });
+    return [
+      { label: 'Team Attendance', to: '/manager/attendance', icon: Users },
+      { label: 'Team Leave Requests', to: '/manager/leaves', icon: ClipboardCheck },
+      { label: 'My Attendance', to: '/attendance/my', icon: CalendarClock },
+      { label: 'My Leaves', to: '/leaves', icon: CalendarDays },
+    ];
   }
 
-  if (role === 'admin') {
-    items.push({
-      label: 'All Attendance',
-      to: '/admin/attendance',
-      icon: Building2,
-    });
-  }
-
-  return items;
+  return [
+    { label: 'My Attendance', to: '/attendance/my', icon: CalendarClock },
+    { label: 'My Leaves', to: '/leaves', icon: CalendarDays },
+  ];
 };
 
 const MainLayout = () => {
