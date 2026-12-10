@@ -7,10 +7,22 @@ import { errorHandler, notFoundHandler } from './middleware/errorMiddleware.js';
 
 const app = express();
 
+const allowedOrigins = (env.clientUrl || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 // CORS configuration
 app.use(
   cors({
-    origin: env.clientUrl,
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes('*') || allowedOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
@@ -20,6 +32,17 @@ app.use(
 // Body parsing middleware
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+// Ensure DB connection on serverless cold starts
+app.use(async (_req, _res, next) => {
+  try {
+    validateEnv();
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 // API routes
 app.use('/api', routes);
@@ -37,18 +60,22 @@ app.get('/', (_req, res) => {
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-const startServer = async () => {
-  validateEnv();
-  await connectDB();
+if (!process.env.VERCEL) {
+  const startServer = async () => {
+    validateEnv();
+    await connectDB();
 
-  app.listen(env.port, () => {
-    console.log(`[SERVER] BLEN People backend running on http://localhost:${env.port} (${env.nodeEnv})`);
+    app.listen(env.port, () => {
+      console.log(
+        `[SERVER] BLEN People backend running on http://localhost:${env.port} (${env.nodeEnv})`
+      );
+    });
+  };
+
+  startServer().catch((err) => {
+    console.error('[FATAL] Failed to start server:', err.message);
+    process.exit(1);
   });
-};
-
-startServer().catch((err) => {
-  console.error('[FATAL] Failed to start server:', err.message);
-  process.exit(1);
-});
+}
 
 export default app;
