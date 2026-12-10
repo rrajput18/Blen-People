@@ -26,7 +26,7 @@ const EmployeeDetailModal = ({ isOpen, onClose, employee }) => {
           <StatusBadge status={employee.status} />
         </div>
 
-        <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+        <div className="grid grid-cols-2 gap-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-xs">
           <div>
             <p className="text-xs text-slate-500">Department</p>
             <p className="font-medium text-slate-900">
@@ -74,12 +74,12 @@ const EmployeeDetailModal = ({ isOpen, onClose, employee }) => {
                 return (
                   <div
                     key={lt?._id || lt?.name}
-                    className="rounded-xl border border-slate-200 p-3 text-xs"
+                    className="rounded-lg border border-slate-200 p-3 text-xs"
                   >
                     <p className="font-semibold text-slate-900">
                       {lt?.name || 'Leave'}
                     </p>
-                    <p className="text-slate-600 mt-1">
+                    <p className="text-slate-600 mt-1 tabular-nums">
                       {lt?.isPaid === false
                         ? 'Unpaid Policy'
                         : `${remaining} remaining (${bal.used} used / ${bal.allocated})`}

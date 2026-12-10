@@ -299,12 +299,12 @@ const MainLayout = () => {
                       onClick={() => setMobileOpen(false)}
                       title={isCollapsed ? item.label : undefined}
                       className={({ isActive }) =>
-                        `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                        `flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
                           isCollapsed ? 'justify-center' : ''
                         } ${
                           isActive
-                            ? 'bg-indigo-50/90 text-indigo-700'
-                            : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                            ? 'bg-slate-100 text-slate-900 [&>svg]:text-indigo-600'
+                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                         }`
                       }
                     >

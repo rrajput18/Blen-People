@@ -1,9 +1,7 @@
 import { Check, Pencil, X } from 'lucide-react';
 import StatusBadge from '../common/StatusBadge';
-import Loader from '../common/Loader';
-import EmptyState from '../common/EmptyState';
-import ErrorAlert from '../common/ErrorAlert';
-import Pagination from '../common/Pagination';
+import DataTable from '../common/DataTable';
+import Button from '../common/Button';
 import { formatAttendanceDate } from '../../utils/formatDate';
 
 const LeaveTable = ({
@@ -31,158 +29,160 @@ const LeaveTable = ({
     return false;
   };
 
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-      {error && (
-        <div className="p-4">
-          <ErrorAlert message={error} />
+  const columns = [
+    ...(showEmployeeCol
+      ? [
+          {
+            key: 'employee',
+            header: 'Employee',
+            render: (leave) => (
+              <div>
+                <div className="font-medium text-slate-900">
+                  {leave.employee?.name || '—'}
+                </div>
+                <div className="text-xs text-slate-500">
+                  {leave.employee?.department?.name ||
+                    leave.employee?.email ||
+                    ''}
+                </div>
+              </div>
+            ),
+          },
+        ]
+      : []),
+    {
+      key: 'leaveType',
+      header: 'Policy',
+      cellClassName: 'font-medium text-slate-900 whitespace-nowrap',
+      render: (leave) => leave.leaveType?.name || '—',
+    },
+    {
+      key: 'duration',
+      header: 'Dates',
+      cellClassName: 'text-xs text-slate-700 whitespace-nowrap',
+      render: (leave) => (
+        <div>
+          <span className="font-medium text-slate-800">
+            {formatAttendanceDate(leave.startDate)}
+          </span>
+          <span className="text-slate-400 mx-1">→</span>
+          <span>{formatAttendanceDate(leave.endDate)}</span>
         </div>
-      )}
+      ),
+    },
+    {
+      key: 'totalDays',
+      header: 'Days',
+      cellClassName: 'font-semibold text-slate-900 whitespace-nowrap tabular-nums text-xs',
+      render: (leave) => `${leave.totalDays}d`,
+    },
+    {
+      key: 'reason',
+      header: 'Reason & Remarks',
+      cellClassName: 'max-w-xs',
+      render: (leave) => (
+        <div>
+          <p className="text-slate-700 text-xs line-clamp-2">{leave.reason}</p>
+          {leave.reviewComment && (
+            <p className="mt-1 text-[11px] text-slate-500 italic">
+              Note: &ldquo;{leave.reviewComment}&rdquo;
+            </p>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      cellClassName: 'whitespace-nowrap',
+      render: (leave) => <StatusBadge status={leave.status} />,
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      headerClassName: 'text-right',
+      cellClassName: 'whitespace-nowrap text-right',
+      render: (leave) => {
+        const isOwn =
+          (leave.employee?._id || leave.employee) === currentUserId;
+        const isPending = leave.status === 'Pending';
 
-      {loading ? (
-        <Loader label="Loading leave requests..." />
-      ) : leaves.length === 0 ? (
-        <EmptyState
-          title="No leave requests found"
-          description="No requests match your current filters."
-        />
-      ) : (
-        <>
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <tr>
-                  {showEmployeeCol && <th className="px-5 py-3.5">Employee</th>}
-                  <th className="px-5 py-3.5">Leave Type</th>
-                  <th className="px-5 py-3.5">Duration</th>
-                  <th className="px-5 py-3.5">Days</th>
-                  <th className="px-5 py-3.5">Reason &amp; Remarks</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {leaves.map((leave) => {
-                  const isOwn =
-                    (leave.employee?._id || leave.employee) === currentUserId;
-                  const isPending = leave.status === 'Pending';
+        if (mode === 'my') {
+          return (
+            <div className="inline-flex items-center gap-1.5">
+              {isPending && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => onEdit?.(leave)}
+                >
+                  <Pencil className="h-3 w-3" />
+                  Edit
+                </Button>
+              )}
+              {canCancelLeave(leave) && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onCancel?.(leave)}
+                  className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                >
+                  <X className="h-3 w-3" />
+                  Cancel
+                </Button>
+              )}
+              {!isPending && !canCancelLeave(leave) && (
+                <span className="text-xs text-slate-400">—</span>
+              )}
+            </div>
+          );
+        }
 
-                  return (
-                    <tr
-                      key={leave._id}
-                      className="hover:bg-slate-50/80 transition-colors"
-                    >
-                      {showEmployeeCol && (
-                        <td className="px-5 py-3.5">
-                          <div className="font-medium text-slate-900">
-                            {leave.employee?.name || '—'}
-                          </div>
-                          <div className="text-xs text-slate-500">
-                            {leave.employee?.department?.name ||
-                              leave.employee?.email ||
-                              ''}
-                          </div>
-                        </td>
-                      )}
-
-                      <td className="px-5 py-3.5 font-medium text-slate-900 whitespace-nowrap">
-                        {leave.leaveType?.name || '—'}
-                      </td>
-
-                      <td className="px-5 py-3.5 text-slate-700 whitespace-nowrap text-xs">
-                        <div>{formatAttendanceDate(leave.startDate)}</div>
-                        <div className="text-slate-400">
-                          to {formatAttendanceDate(leave.endDate)}
-                        </div>
-                      </td>
-
-                      <td className="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap">
-                        {leave.totalDays}d
-                      </td>
-
-                      <td className="px-5 py-3.5 max-w-xs">
-                        <p className="text-slate-700 text-xs line-clamp-2">
-                          {leave.reason}
-                        </p>
-                        {leave.reviewComment && (
-                          <p className="mt-1 text-[11px] text-slate-500 italic">
-                            Note: &ldquo;{leave.reviewComment}&rdquo;
-                          </p>
-                        )}
-                      </td>
-
-                      <td className="px-5 py-3.5 whitespace-nowrap">
-                        <StatusBadge status={leave.status} />
-                      </td>
-
-                      <td className="px-5 py-3.5 whitespace-nowrap text-right">
-                        {mode === 'my' && (
-                          <div className="inline-flex items-center gap-1.5">
-                            {isPending && (
-                              <button
-                                type="button"
-                                onClick={() => onEdit?.(leave)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                              >
-                                <Pencil className="h-3.5 w-3.5" />
-                                Edit
-                              </button>
-                            )}
-                            {canCancelLeave(leave) && (
-                              <button
-                                type="button"
-                                onClick={() => onCancel?.(leave)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
-                              >
-                                <X className="h-3.5 w-3.5" />
-                                Cancel
-                              </button>
-                            )}
-                            {!isPending && !canCancelLeave(leave) && (
-                              <span className="text-xs text-slate-400">—</span>
-                            )}
-                          </div>
-                        )}
-
-                        {mode === 'review' && (
-                          <div className="inline-flex items-center gap-1.5">
-                            {isPending && !isOwn ? (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => onApprove?.(leave)}
-                                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
-                                >
-                                  <Check className="h-3.5 w-3.5" />
-                                  Approve
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => onReject?.(leave)}
-                                  className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
-                                >
-                                  <X className="h-3.5 w-3.5" />
-                                  Reject
-                                </button>
-                              </>
-                            ) : (
-                              <span className="text-xs text-slate-400">
-                                {isOwn && isPending ? 'Self request' : 'Reviewed'}
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+        return (
+          <div className="inline-flex items-center gap-1.5">
+            {isPending && !isOwn ? (
+              <>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => onApprove?.(leave)}
+                  className="text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+                >
+                  <Check className="h-3 w-3" />
+                  Approve
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => onReject?.(leave)}
+                  className="text-rose-700 border-rose-200 hover:bg-rose-50"
+                >
+                  <X className="h-3 w-3" />
+                  Reject
+                </Button>
+              </>
+            ) : (
+              <span className="text-xs text-slate-400">
+                {isOwn && isPending ? 'Self request' : 'Reviewed'}
+              </span>
+            )}
           </div>
-          <Pagination pagination={pagination} onPageChange={onPageChange} />
-        </>
-      )}
-    </div>
+        );
+      },
+    },
+  ];
+
+  return (
+    <DataTable
+      columns={columns}
+      data={leaves}
+      loading={loading}
+      error={error}
+      pagination={pagination}
+      onPageChange={onPageChange}
+      emptyTitle="No leave requests found"
+      emptyDescription="No requests match your current filters."
+    />
   );
 };
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { CalendarDays, CheckCircle2 } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
 import Button from '../../components/common/Button';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import { applyLeaveRequest } from '../../services/leaveService';
@@ -90,14 +91,10 @@ const ApplyLeavePage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Apply for Leave
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Submit a time-off request for approval. Overlapping dates and balance limits are checked automatically.
-        </p>
-      </div>
+      <PageHeader
+        title="Apply for Leave"
+        subtitle="Submit a time-off request for approval. Overlapping dates and balance limits are checked automatically."
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <form

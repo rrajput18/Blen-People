@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import PageHeader from '../../components/common/PageHeader';
 import AttendanceFilters from '../../components/attendance/AttendanceFilters';
 import AttendanceTable from '../../components/attendance/AttendanceTable';
 import { getMyAttendanceRequest } from '../../services/attendanceService';
@@ -42,14 +43,10 @@ const AttendanceHistoryPage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Attendance History
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Filter and inspect your historical check-in, check-out, and working hours.
-        </p>
-      </div>
+      <PageHeader
+        title="Attendance History"
+        subtitle="Filter and inspect your historical check-in, check-out, and working hours."
+      />
 
       <AttendanceFilters
         filters={filters}

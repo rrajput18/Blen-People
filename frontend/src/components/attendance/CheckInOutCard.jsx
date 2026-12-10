@@ -1,13 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  Clock,
-  LogIn,
-  LogOut,
-  Calendar,
-  Timer,
-  CheckCircle2,
-  Info,
-} from 'lucide-react';
+import { Calendar, Clock, LogIn, LogOut, Timer } from 'lucide-react';
 import {
   checkInRequest,
   checkOutRequest,
@@ -15,6 +7,7 @@ import {
 } from '../../services/attendanceService';
 import useToast from '../../hooks/useToast';
 import { useNotifications } from '../../context/NotificationContext';
+import Button from '../common/Button';
 import StatusBadge from '../common/StatusBadge';
 import ErrorAlert from '../common/ErrorAlert';
 import {
@@ -64,7 +57,6 @@ const CheckInOutCard = ({
   const isCheckedIn = Boolean(record?.checkInTime);
   const isCheckedOut = Boolean(record?.checkOutTime);
 
-  // Live elapsed counter while checked in and not yet checked out
   useEffect(() => {
     if (!isCheckedIn || isCheckedOut) return undefined;
     const interval = setInterval(() => setNowTick(Date.now()), 30000);
@@ -73,7 +65,10 @@ const CheckInOutCard = ({
 
   const liveMinutes =
     isCheckedIn && !isCheckedOut && record?.checkInTime
-      ? Math.max(0, Math.floor((nowTick - new Date(record.checkInTime).getTime()) / 60000))
+      ? Math.max(
+          0,
+          Math.floor((nowTick - new Date(record.checkInTime).getTime()) / 60000)
+        )
       : record?.workingMinutes || 0;
 
   const handleCheckIn = async () => {
@@ -120,92 +115,87 @@ const CheckInOutCard = ({
   const todayStatus = record?.status || 'Not Checked In';
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-full px-3 py-1">
-              <Calendar className="h-3.5 w-3.5" />
+    <section className="rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
+      <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
+              <Calendar className="h-3.5 w-3.5 text-indigo-600" />
               {todayData?.date ? formatAttendanceDate(todayData.date) : 'Today'}
             </span>
+            <span className="text-slate-300">·</span>
             <StatusBadge status={todayStatus} />
           </div>
-          <h2 className="text-lg font-semibold text-slate-900">
-            Today&apos;s Attendance
-          </h2>
           {todayData?.shiftRules && (
-            <p className="text-xs text-slate-500 flex items-center gap-1.5">
-              <Info className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-              Shift starts at {todayData.shiftRules.shiftStart} ({timezone}) · Grace:{' '}
-              {todayData.shiftRules.lateGraceMinutes}m · Half Day &lt;{' '}
+            <p className="text-xs text-slate-500">
+              Shift {todayData.shiftRules.shiftStart} ({timezone}) ·{' '}
+              {todayData.shiftRules.lateGraceMinutes}m grace · Half day &lt;{' '}
               {Math.floor(todayData.shiftRules.halfDayMaxMinutes / 60)}h
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
             onClick={handleCheckIn}
             disabled={loading || submitting || isCheckedIn}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed transition-colors"
+            size="md"
           >
             <LogIn className="h-4 w-4" />
             {submitting && !isCheckedIn ? 'Checking In...' : 'Check In'}
-          </button>
-
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="secondary"
             onClick={handleCheckOut}
             disabled={loading || submitting || !isCheckedIn || isCheckedOut}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed transition-colors"
+            size="md"
           >
             <LogOut className="h-4 w-4" />
             {submitting && isCheckedIn && !isCheckedOut
               ? 'Checking Out...'
               : 'Check Out'}
-          </button>
+          </Button>
         </div>
       </div>
 
       {error && (
-        <div className="mt-4">
+        <div className="px-5 pb-4">
           <ErrorAlert message={error} />
         </div>
       )}
 
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <Clock className="h-4 w-4 text-emerald-600" />
-            Check-In Time
-          </div>
-          <p className="mt-1.5 text-lg font-semibold text-slate-900">
-            {loading ? '...' : formatTime(record?.checkInTime, timezone)}
+      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-t border-slate-200 bg-slate-50/50">
+        <div className="px-5 py-3 flex items-center justify-between sm:block">
+          <span className="text-xs text-slate-500 flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5 text-slate-400" />
+            Check-In
+          </span>
+          <p className="sm:mt-1 text-sm font-semibold text-slate-900 tabular-nums">
+            {loading ? '—' : formatTime(record?.checkInTime, timezone)}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <CheckCircle2 className="h-4 w-4 text-indigo-600" />
-            Check-Out Time
-          </div>
-          <p className="mt-1.5 text-lg font-semibold text-slate-900">
-            {loading ? '...' : formatTime(record?.checkOutTime, timezone)}
+        <div className="px-5 py-3 flex items-center justify-between sm:block">
+          <span className="text-xs text-slate-500 flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5 text-slate-400" />
+            Check-Out
+          </span>
+          <p className="sm:mt-1 text-sm font-semibold text-slate-900 tabular-nums">
+            {loading ? '—' : formatTime(record?.checkOutTime, timezone)}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <Timer className="h-4 w-4 text-amber-600" />
+        <div className="px-5 py-3 flex items-center justify-between sm:block">
+          <span className="text-xs text-slate-500 flex items-center gap-1.5">
+            <Timer className="h-3.5 w-3.5 text-slate-400" />
             Working Hours
-          </div>
-          <p className="mt-1.5 text-lg font-semibold text-slate-900">
+          </span>
+          <p className="sm:mt-1 text-sm font-semibold text-slate-900 tabular-nums">
             {loading
-              ? '...'
+              ? '—'
               : isCheckedIn
               ? `${formatMinutesToHours(liveMinutes)}${
-                  !isCheckedOut ? ' (live)' : ''
+                  !isCheckedOut ? ' · Live' : ''
                 }`
               : '0h 0m'}
           </p>

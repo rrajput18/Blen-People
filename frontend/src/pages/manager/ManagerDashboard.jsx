@@ -1,16 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  AlertCircle,
-  ArrowRight,
-  Check,
-  Clock,
-  FileClock,
-  UserCheck,
-  Users,
-  X,
-} from 'lucide-react';
-import MetricCard from '../../components/common/MetricCard';
+import { ArrowRight, Check, X } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
+import Button from '../../components/common/Button';
 import StatusBadge from '../../components/common/StatusBadge';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import { CardSkeleton, TableSkeleton } from '../../components/common/Skeleton';
@@ -46,83 +38,167 @@ const ManagerDashboard = () => {
 
   const summary = data?.summary;
 
+  const stats = [
+    { label: 'Team Size', value: summary?.totalTeamMembers ?? 0, tone: 'text-slate-900' },
+    { label: 'Present Today', value: summary?.presentToday ?? 0, tone: 'text-emerald-700' },
+    { label: 'Late Today', value: summary?.lateToday ?? 0, tone: 'text-amber-700' },
+    { label: 'Absent Today', value: summary?.absentToday ?? 0, tone: 'text-rose-700' },
+    { label: 'Pending Approvals', value: summary?.pendingLeaveRequests ?? 0, tone: 'text-indigo-700' },
+  ];
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Team Overview
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          {data?.todayDate
-            ? `Real-time attendance and leave approvals for ${formatAttendanceDate(
-                data.todayDate
-              )}`
-            : 'Monitor team attendance and review pending leave requests.'}
-        </p>
-      </div>
+      <PageHeader
+        title="Manager Operations"
+        subtitle={
+          data?.todayDate
+            ? `${formatAttendanceDate(data.todayDate)} · Team presence and approval queue`
+            : 'Team presence and approval queue'
+        }
+        actions={
+          <Link to="/manager/team">
+            <Button variant="secondary" size="md">
+              Team Directory
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+        }
+      />
 
       {error && <ErrorAlert message={error} />}
 
+      {/* Segmented Team Summary Strip */}
       {loading ? (
         <CardSkeleton count={4} />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <MetricCard
-            label="Team Members"
-            value={summary?.totalTeamMembers ?? 0}
-            caption="Active direct reports"
-            icon={Users}
-            accent="indigo"
-          />
-          <MetricCard
-            label="Present Today"
-            value={summary?.presentToday ?? 0}
-            caption="Checked in on time"
-            icon={UserCheck}
-            accent="emerald"
-          />
-          <MetricCard
-            label="Late Today"
-            value={summary?.lateToday ?? 0}
-            caption="Checked in after grace"
-            icon={Clock}
-            accent="amber"
-          />
-          <MetricCard
-            label="Absent Today"
-            value={summary?.absentToday ?? 0}
-            caption="Not checked in yet"
-            icon={AlertCircle}
-            accent="rose"
-          />
-          <MetricCard
-            label="Pending Leaves"
-            value={summary?.pendingLeaveRequests ?? 0}
-            caption="Awaiting your action"
-            icon={FileClock}
-            accent={summary?.pendingLeaveRequests > 0 ? 'amber' : 'slate'}
-          />
+        <div className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
+          {stats.map((item) => (
+            <div key={item.label} className="px-4 py-3.5">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                {item.label}
+              </p>
+              <p className={`mt-1 text-2xl font-semibold tabular-nums ${item.tone}`}>
+                {item.value}
+              </p>
+            </div>
+          ))}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        {/* Today's Team Attendance */}
-        <div className="rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
+      {/* Asymmetric 12-Col Operational Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Pending Leave Approvals Queue (7 cols) */}
+        <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
           <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Today&apos;s Team Attendance
-            </h2>
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">
+                Pending Approval Queue
+              </h2>
+              <p className="text-xs text-slate-500">
+                Review and respond to direct-report requests
+              </p>
+            </div>
             <Link
-              to="/manager/attendance"
+              to="/manager/leaves"
               className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
             >
-              View logs
+              All requests
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
           {loading ? (
             <TableSkeleton rows={4} columns={3} />
+          ) : !data?.pendingLeaves?.length ? (
+            <div className="p-8 text-center text-xs text-slate-500">
+              All team leave requests have been reviewed.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {data.pendingLeaves.map((leave) => (
+                <div
+                  key={leave._id}
+                  className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-slate-50/70"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-medium text-slate-900">
+                        {leave.employee?.name}
+                      </p>
+                      <span className="text-xs text-slate-400">·</span>
+                      <span className="text-xs font-medium text-indigo-700">
+                        {leave.leaveType?.name} ({leave.totalDays}d)
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      {formatAttendanceDate(leave.startDate)} →{' '}
+                      {formatAttendanceDate(leave.endDate)}
+                    </p>
+                    {leave.reason && (
+                      <p className="text-xs text-slate-600 line-clamp-1">
+                        &ldquo;{leave.reason}&rdquo;
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() =>
+                        setReviewState({
+                          open: true,
+                          leave,
+                          actionType: 'approve',
+                        })
+                      }
+                      className="text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      Approve
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() =>
+                        setReviewState({
+                          open: true,
+                          leave,
+                          actionType: 'reject',
+                        })
+                      }
+                      className="text-rose-700 border-rose-200 hover:bg-rose-50"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      Reject
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Today's Team Presence (5 cols) */}
+        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">
+                Today&apos;s Team Presence
+              </h2>
+              <p className="text-xs text-slate-500">Live check-in status</p>
+            </div>
+            <Link
+              to="/manager/attendance"
+              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+            >
+              Logs
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {loading ? (
+            <TableSkeleton rows={4} columns={2} />
           ) : !data?.teamAttendanceToday?.length ? (
             <div className="p-8 text-center text-xs text-slate-500">
               No active team members assigned yet.
@@ -132,7 +208,7 @@ const ManagerDashboard = () => {
               {data.teamAttendanceToday.map((item) => (
                 <div
                   key={item.employee._id}
-                  className="px-5 py-3 flex items-center justify-between gap-4 hover:bg-slate-50/70"
+                  className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70"
                 >
                   <div className="min-w-0">
                     <Link
@@ -141,90 +217,13 @@ const ManagerDashboard = () => {
                     >
                       {item.employee.name}
                     </Link>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 tabular-nums">
                       {item.attendance?.checkInTime
-                        ? `In: ${formatTime(item.attendance.checkInTime)}`
-                        : 'No check-in today'}
+                        ? `Checked in at ${formatTime(item.attendance.checkInTime)}`
+                        : 'Not checked in yet'}
                     </p>
                   </div>
                   <StatusBadge status={item.effectiveStatus} />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Pending Approvals */}
-        <div className="rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Pending Leave Approvals
-            </h2>
-            <Link
-              to="/manager/leaves"
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
-            >
-              Manage all
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          {loading ? (
-            <TableSkeleton rows={4} columns={3} />
-          ) : !data?.pendingLeaves?.length ? (
-            <div className="p-8 text-center text-xs text-slate-500">
-              No pending leave requests from your team.
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {data.pendingLeaves.map((leave) => (
-                <div
-                  key={leave._id}
-                  className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/70"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-900">
-                      {leave.employee?.name} ·{' '}
-                      <span className="text-slate-600 font-normal">
-                        {leave.leaveType?.name} ({leave.totalDays}d)
-                      </span>
-                    </p>
-                    <p className="text-xs text-slate-500 mt-0.5 truncate">
-                      {formatAttendanceDate(leave.startDate)} →{' '}
-                      {formatAttendanceDate(leave.endDate)}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setReviewState({
-                          open: true,
-                          leave,
-                          actionType: 'approve',
-                        })
-                      }
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                      Approve
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setReviewState({
-                          open: true,
-                          leave,
-                          actionType: 'reject',
-                        })
-                      }
-                      className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-rose-700"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                      Reject
-                    </button>
-                  </div>
                 </div>
               ))}
             </div>

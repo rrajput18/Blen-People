@@ -1,5 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 import Modal from './Modal';
+import Button from './Button';
 
 const ConfirmDialog = ({
   isOpen,
@@ -12,43 +13,35 @@ const ConfirmDialog = ({
   variant = 'danger',
   loading = false,
 }) => {
-  const confirmClasses =
-    variant === 'danger'
-      ? 'bg-rose-600 hover:bg-rose-700 text-white'
-      : 'bg-indigo-600 hover:bg-indigo-700 text-white';
-
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md">
       <div className="flex items-start gap-3">
         <div
-          className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${
+          className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
             variant === 'danger'
-              ? 'bg-rose-50 text-rose-600'
-              : 'bg-indigo-50 text-indigo-600'
+              ? 'bg-rose-50 text-rose-600 border border-rose-100'
+              : 'bg-indigo-50 text-indigo-600 border border-indigo-100'
           }`}
         >
-          <AlertTriangle className="h-5 w-5" />
+          <AlertTriangle className="h-4 w-4" />
         </div>
-        <p className="text-sm text-slate-600 leading-relaxed pt-1">{message}</p>
+        <p className="text-[13px] text-slate-600 leading-relaxed pt-0.5">
+          {message}
+        </p>
       </div>
 
-      <div className="mt-6 flex items-center justify-end gap-3">
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={loading}
-          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-        >
+      <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <Button variant="secondary" size="sm" onClick={onClose} disabled={loading}>
           {cancelLabel}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant={variant === 'danger' ? 'danger' : 'primary'}
+          size="sm"
           onClick={onConfirm}
           disabled={loading}
-          className={`rounded-xl px-4 py-2 text-sm font-semibold shadow-sm disabled:opacity-50 ${confirmClasses}`}
         >
           {loading ? 'Processing...' : confirmLabel}
-        </button>
+        </Button>
       </div>
     </Modal>
   );

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
 import useDebounce from '../../hooks/useDebounce';
+import PageHeader from '../../components/common/PageHeader';
 import LeaveFilters from '../../components/leave/LeaveFilters';
 import LeaveTable from '../../components/leave/LeaveTable';
 import LeaveReviewModal from '../../components/leave/LeaveReviewModal';
@@ -74,16 +75,14 @@ const LeaveManagementPage = ({ mode = 'admin' }) => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          {isAdmin ? 'All Leave Requests' : 'Team Leave Requests'}
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          {isAdmin
+      <PageHeader
+        title={isAdmin ? 'Leave Management' : 'Team Leave Requests'}
+        subtitle={
+          isAdmin
             ? 'Review, approve, or reject leave requests across the entire organization.'
-            : 'Review and respond to leave requests from your assigned team.'}
-        </p>
-      </div>
+            : 'Review and respond to leave requests from your assigned team.'
+        }
+      />
 
       <LeaveFilters
         filters={filters}

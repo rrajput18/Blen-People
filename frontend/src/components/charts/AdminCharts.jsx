@@ -14,18 +14,46 @@ import {
 
 const PIE_COLORS = ['#4F46E5', '#10B981', '#F59E0B', '#64748B', '#EF4444'];
 
-const ChartCard = ({ title, subtitle, children }) => (
+const CustomTooltip = ({ active, payload, label }) => {
+  if (!active || !payload || payload.length === 0) return null;
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-md text-xs">
+      {label && <p className="font-semibold text-slate-900 mb-1">{label}</p>}
+      <div className="space-y-0.5">
+        {payload.map((entry) => (
+          <div
+            key={entry.name}
+            className="flex items-center justify-between gap-4 text-slate-600"
+          >
+            <span className="flex items-center gap-1.5">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: entry.color || entry.payload?.fill }}
+              />
+              {entry.name}
+            </span>
+            <span className="font-semibold text-slate-900 tabular-nums">
+              {entry.value}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const ChartCard = ({ title, subtitle, children, heightClass = 'h-60' }) => (
   <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
     <div className="mb-4">
       <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
       {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
     </div>
-    <div className="h-64 w-full">{children}</div>
+    <div className={`${heightClass} w-full`}>{children}</div>
   </div>
 );
 
-const EmptyChart = ({ label = 'No data available yet' }) => (
-  <div className="h-full flex items-center justify-center text-xs text-slate-400">
+const EmptyChart = ({ label = 'No recorded data yet' }) => (
+  <div className="h-full flex items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/40 text-xs text-slate-400">
     {label}
   </div>
 );
@@ -39,7 +67,7 @@ export const MonthlyAttendanceChart = ({ data = [] }) => (
       <EmptyChart />
     ) : (
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} barSize={20}>
+        <BarChart data={data} barSize={18}>
           <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
           <XAxis
             dataKey="month"
@@ -53,17 +81,11 @@ export const MonthlyAttendanceChart = ({ data = [] }) => (
             axisLine={false}
             tickLine={false}
           />
-          <Tooltip
-            contentStyle={{
-              borderRadius: '8px',
-              border: '1px solid #E2E8F0',
-              fontSize: '12px',
-            }}
-          />
-          <Legend wrapperStyle={{ fontSize: '11px' }} />
-          <Bar dataKey="present" name="Present" fill="#4F46E5" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="late" name="Late" fill="#F59E0B" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="halfDay" name="Half Day" fill="#94A3B8" radius={[4, 4, 0, 0]} />
+          <Tooltip content={<CustomTooltip />} />
+          <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
+          <Bar dataKey="present" name="Present" fill="#4F46E5" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="late" name="Late" fill="#F59E0B" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="halfDay" name="Half Day" fill="#94A3B8" radius={[3, 3, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     )}
@@ -72,14 +94,14 @@ export const MonthlyAttendanceChart = ({ data = [] }) => (
 
 export const DepartmentEmployeesChart = ({ data = [] }) => (
   <ChartCard
-    title="Department-wise Employees"
-    subtitle="Active headcount across departments"
+    title="Department Headcount"
+    subtitle="Active employees assigned per department"
   >
     {data.length === 0 ? (
       <EmptyChart />
     ) : (
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} barSize={28}>
+        <BarChart data={data} barSize={24}>
           <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
           <XAxis
             dataKey="name"
@@ -93,18 +115,12 @@ export const DepartmentEmployeesChart = ({ data = [] }) => (
             axisLine={false}
             tickLine={false}
           />
-          <Tooltip
-            contentStyle={{
-              borderRadius: '8px',
-              border: '1px solid #E2E8F0',
-              fontSize: '12px',
-            }}
-          />
+          <Tooltip content={<CustomTooltip />} />
           <Bar
             dataKey="employees"
             name="Active Employees"
             fill="#4F46E5"
-            radius={[4, 4, 0, 0]}
+            radius={[3, 3, 0, 0]}
           />
         </BarChart>
       </ResponsiveContainer>
@@ -115,7 +131,7 @@ export const DepartmentEmployeesChart = ({ data = [] }) => (
 export const LeaveDistributionChart = ({ data = [] }) => (
   <ChartCard
     title="Leave Distribution"
-    subtitle="Share of leave requests by policy type"
+    subtitle="Share of requests by leave policy"
   >
     {data.length === 0 ? (
       <EmptyChart />
@@ -127,9 +143,9 @@ export const LeaveDistributionChart = ({ data = [] }) => (
             dataKey="value"
             nameKey="name"
             cx="50%"
-            cy="50%"
-            innerRadius={52}
-            outerRadius={82}
+            cy="48%"
+            innerRadius={48}
+            outerRadius={76}
             paddingAngle={3}
           >
             {data.map((entry, idx) => (
@@ -139,13 +155,7 @@ export const LeaveDistributionChart = ({ data = [] }) => (
               />
             ))}
           </Pie>
-          <Tooltip
-            contentStyle={{
-              borderRadius: '8px',
-              border: '1px solid #E2E8F0',
-              fontSize: '12px',
-            }}
-          />
+          <Tooltip content={<CustomTooltip />} />
           <Legend wrapperStyle={{ fontSize: '11px' }} />
         </PieChart>
       </ResponsiveContainer>
@@ -155,8 +165,8 @@ export const LeaveDistributionChart = ({ data = [] }) => (
 
 export const AttendanceStatusChart = ({ data = [] }) => (
   <ChartCard
-    title="Attendance Status (Current Month)"
-    subtitle="Breakdown of check-in classifications"
+    title="Attendance Status"
+    subtitle="Current month check-in classification"
   >
     {data.length === 0 ? (
       <EmptyChart />
@@ -168,9 +178,9 @@ export const AttendanceStatusChart = ({ data = [] }) => (
             dataKey="value"
             nameKey="name"
             cx="50%"
-            cy="50%"
-            innerRadius={52}
-            outerRadius={82}
+            cy="48%"
+            innerRadius={48}
+            outerRadius={76}
             paddingAngle={3}
           >
             {data.map((entry, idx) => (
@@ -180,13 +190,7 @@ export const AttendanceStatusChart = ({ data = [] }) => (
               />
             ))}
           </Pie>
-          <Tooltip
-            contentStyle={{
-              borderRadius: '8px',
-              border: '1px solid #E2E8F0',
-              fontSize: '12px',
-            }}
-          />
+          <Tooltip content={<CustomTooltip />} />
           <Legend wrapperStyle={{ fontSize: '11px' }} />
         </PieChart>
       </ResponsiveContainer>
@@ -197,13 +201,13 @@ export const AttendanceStatusChart = ({ data = [] }) => (
 export const LeaveUsageChart = ({ data = [] }) => (
   <ChartCard
     title="Leave Usage vs Allocation"
-    subtitle="Organization-wide allocated vs utilized days this year"
+    subtitle="Allocated vs utilized days across active policies"
   >
     {data.length === 0 ? (
       <EmptyChart />
     ) : (
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} barSize={22}>
+        <BarChart data={data} barSize={18}>
           <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
           <XAxis
             dataKey="name"
@@ -217,16 +221,10 @@ export const LeaveUsageChart = ({ data = [] }) => (
             axisLine={false}
             tickLine={false}
           />
-          <Tooltip
-            contentStyle={{
-              borderRadius: '8px',
-              border: '1px solid #E2E8F0',
-              fontSize: '12px',
-            }}
-          />
-          <Legend wrapperStyle={{ fontSize: '11px' }} />
-          <Bar dataKey="allocated" name="Allocated Days" fill="#CBD5E1" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="used" name="Used Days" fill="#4F46E5" radius={[4, 4, 0, 0]} />
+          <Tooltip content={<CustomTooltip />} />
+          <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
+          <Bar dataKey="allocated" name="Allocated Days" fill="#CBD5E1" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="used" name="Used Days" fill="#4F46E5" radius={[3, 3, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     )}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Bell, Check, CheckCheck } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
 import Button from '../../components/common/Button';
 import EmptyState from '../../components/common/EmptyState';
 import ErrorAlert from '../../components/common/ErrorAlert';
@@ -69,56 +70,51 @@ const NotificationsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            Notifications
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            {unreadCount} unread notification{unreadCount === 1 ? '' : 's'} across your workspace.
-          </p>
-        </div>
+      <PageHeader
+        title="Notifications"
+        subtitle={`${unreadCount} unread notification${unreadCount === 1 ? '' : 's'} across your workspace.`}
+        actions={
+          <>
+            <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setUnreadOnly(false);
+                  setPage(1);
+                }}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                  !unreadOnly
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                All
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setUnreadOnly(true);
+                  setPage(1);
+                }}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                  unreadOnly
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Unread
+              </button>
+            </div>
 
-        <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
-            <button
-              type="button"
-              onClick={() => {
-                setUnreadOnly(false);
-                setPage(1);
-              }}
-              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                !unreadOnly
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              All
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setUnreadOnly(true);
-                setPage(1);
-              }}
-              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                unreadOnly
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Unread
-            </button>
-          </div>
-
-          {unreadCount > 0 && (
-            <Button variant="secondary" size="sm" onClick={handleMarkAllRead}>
-              <CheckCheck className="h-3.5 w-3.5" />
-              Mark all read
-            </Button>
-          )}
-        </div>
-      </div>
+            {unreadCount > 0 && (
+              <Button variant="secondary" size="sm" onClick={handleMarkAllRead}>
+                <CheckCheck className="h-3.5 w-3.5" />
+                Mark all read
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {error && <ErrorAlert message={error} />}
 

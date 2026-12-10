@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
+import PageHeader from '../../components/common/PageHeader';
 import Button from '../../components/common/Button';
 import LeaveBalanceCards from '../../components/leave/LeaveBalanceCards';
 
@@ -19,23 +20,18 @@ const LeaveBalancePage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            Leave Balance ({currentYear})
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Annual leave allocation, utilized days, and remaining balance by policy.
-          </p>
-        </div>
-
-        <Link to="/leaves/apply">
-          <Button size="md">
-            <Plus className="h-4 w-4" />
-            Apply for Leave
-          </Button>
-        </Link>
-      </div>
+      <PageHeader
+        title={`Leave Balance (${currentYear})`}
+        subtitle="Annual leave allocation, utilized days, and remaining balance by policy."
+        actions={
+          <Link to="/leaves/apply">
+            <Button size="md">
+              <Plus className="h-4 w-4" />
+              Apply for Leave
+            </Button>
+          </Link>
+        }
+      />
 
       <LeaveBalanceCards leaveBalances={user?.leaveBalances || []} />
 

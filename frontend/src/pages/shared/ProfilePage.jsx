@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { KeyRound, UserCheck } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
 import useToast from '../../hooks/useToast';
+import PageHeader from '../../components/common/PageHeader';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import StatusBadge from '../../components/common/StatusBadge';
@@ -70,14 +71,10 @@ const ProfilePage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Profile &amp; Account
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          View your organization role, reporting line, and update account security.
-        </p>
-      </div>
+      <PageHeader
+        title="Profile & Account"
+        subtitle="View your organization role, reporting line, and update account security."
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Read-only Org Card */}

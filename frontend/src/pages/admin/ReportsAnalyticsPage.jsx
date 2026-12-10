@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
 import Button from '../../components/common/Button';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import { CardSkeleton } from '../../components/common/Skeleton';
@@ -117,37 +118,32 @@ const ReportsAnalyticsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            Reports &amp; Analytics
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Organization-wide attendance trends, leave usage, and CSV exports.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleExportAttendance}
-            disabled={exporting === 'attendance'}
-          >
-            <Download className="h-3.5 w-3.5" />
-            {exporting === 'attendance' ? 'Exporting...' : 'Export Attendance CSV'}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleExportLeaves}
-            disabled={exporting === 'leaves'}
-          >
-            <Download className="h-3.5 w-3.5" />
-            {exporting === 'leaves' ? 'Exporting...' : 'Export Leaves CSV'}
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Reports & Analytics"
+        subtitle="Organization-wide attendance trends, leave usage, and CSV exports."
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleExportAttendance}
+              disabled={exporting === 'attendance'}
+            >
+              <Download className="h-3.5 w-3.5" />
+              {exporting === 'attendance' ? 'Exporting...' : 'Export Attendance CSV'}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleExportLeaves}
+              disabled={exporting === 'leaves'}
+            >
+              <Download className="h-3.5 w-3.5" />
+              {exporting === 'leaves' ? 'Exporting...' : 'Export Leaves CSV'}
+            </Button>
+          </>
+        }
+      />
 
       {error && <ErrorAlert message={error} />}
 

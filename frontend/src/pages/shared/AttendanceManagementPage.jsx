@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import PageHeader from '../../components/common/PageHeader';
 import AttendanceFilters from '../../components/attendance/AttendanceFilters';
 import AttendanceTable from '../../components/attendance/AttendanceTable';
 import { getAllAttendanceRequest } from '../../services/attendanceService';
@@ -80,16 +81,14 @@ const AttendanceManagementPage = ({ mode = 'admin' }) => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          {isAdmin ? 'Organization Attendance' : 'Team Attendance'}
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          {isAdmin
+      <PageHeader
+        title={isAdmin ? 'Organization Attendance' : 'Team Attendance'}
+        subtitle={
+          isAdmin
             ? 'Monitor and filter attendance across all employees and departments.'
-            : 'Track daily check-ins, working hours, and statuses for your assigned team.'}
-        </p>
-      </div>
+            : 'Track daily check-ins, working hours, and statuses for your assigned team.'
+        }
+      />
 
       <AttendanceFilters
         filters={filters}

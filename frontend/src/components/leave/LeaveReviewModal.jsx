@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Modal from '../common/Modal';
+import Button from '../common/Button';
 import ErrorAlert from '../common/ErrorAlert';
 import {
   approveLeaveRequest,
   rejectLeaveRequest,
 } from '../../services/leaveService';
 import useToast from '../../hooks/useToast';
+import { useNotifications } from '../../context/NotificationContext';
 import { formatAttendanceDate } from '../../utils/formatDate';
 
 const LeaveReviewModal = ({ isOpen, onClose, onSuccess, leave, actionType }) => {
   const isReject = actionType === 'reject';
   const { showToast } = useToast();
+  const { fetchNotifications } = useNotifications();
   const [serverError, setServerError] = useState('');
 
   const {
@@ -44,7 +47,10 @@ const LeaveReviewModal = ({ isOpen, onClose, onSuccess, leave, actionType }) => 
         });
         showToast(res.message || 'Leave request approved', 'success');
       }
-      onSuccess?.();
+      await Promise.all([
+        onSuccess?.(),
+        fetchNotifications({ limit: 8, page: 1 }),
+      ]);
       onClose();
     } catch (err) {
       setServerError(err.message || 'Action failed');
@@ -58,14 +64,14 @@ const LeaveReviewModal = ({ isOpen, onClose, onSuccess, leave, actionType }) => 
       title={isReject ? 'Reject Leave Request' : 'Approve Leave Request'}
       subtitle={`${leave.employee?.name} · ${leave.leaveType?.name} (${leave.totalDays} day${leave.totalDays > 1 ? 's' : ''})`}
     >
-      <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600 space-y-1">
+      <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs text-slate-600 space-y-1">
         <p>
-          <span className="font-semibold text-slate-800">Dates:</span>{' '}
+          <span className="font-medium text-slate-800">Dates:</span>{' '}
           {formatAttendanceDate(leave.startDate)} →{' '}
           {formatAttendanceDate(leave.endDate)}
         </p>
         <p>
-          <span className="font-semibold text-slate-800">Reason:</span>{' '}
+          <span className="font-medium text-slate-800">Reason:</span>{' '}
           {leave.reason}
         </p>
       </div>
@@ -74,7 +80,7 @@ const LeaveReviewModal = ({ isOpen, onClose, onSuccess, leave, actionType }) => 
         {serverError && <ErrorAlert message={serverError} />}
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label className="block text-xs font-medium text-slate-700 mb-1.5">
             {isReject ? 'Rejection Reason *' : 'Approval Comment (Optional)'}
           </label>
           <textarea
@@ -99,7 +105,7 @@ const LeaveReviewModal = ({ isOpen, onClose, onSuccess, leave, actionType }) => 
                 ? 'Provide a clear reason for rejecting this leave...'
                 : 'Add an optional note for the employee...'
             }
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-lg border border-slate-200 p-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
           />
           {errors.comment && (
             <p className="mt-1 text-xs text-rose-600">
@@ -108,30 +114,27 @@ const LeaveReviewModal = ({ isOpen, onClose, onSuccess, leave, actionType }) => 
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-1">
-          <button
-            type="button"
+        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={onClose}
             disabled={isSubmitting}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
+            variant={isReject ? 'danger' : 'primary'}
+            size="sm"
             disabled={isSubmitting}
-            className={`rounded-xl px-5 py-2 text-sm font-semibold text-white shadow-sm disabled:opacity-60 ${
-              isReject
-                ? 'bg-rose-600 hover:bg-rose-700'
-                : 'bg-emerald-600 hover:bg-emerald-700'
-            }`}
           >
             {isSubmitting
               ? 'Processing...'
               : isReject
               ? 'Confirm Rejection'
               : 'Confirm Approval'}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

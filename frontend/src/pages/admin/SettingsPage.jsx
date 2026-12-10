@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Clock, Globe, ShieldCheck } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
 import { getSystemSettingsRequest } from '../../services/authService';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import { CardSkeleton } from '../../components/common/Skeleton';
@@ -18,14 +19,10 @@ const SettingsPage = () => {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Workspace Settings
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Attendance policy thresholds and active backend configuration.
-        </p>
-      </div>
+      <PageHeader
+        title="Workspace Settings"
+        subtitle="Attendance policy thresholds and active backend configuration."
+      />
 
       {error && <ErrorAlert message={error} />}
 

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Eye, Pencil, Plus, Power, Users } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
+import Button from '../../components/common/Button';
+import Input from '../../components/common/Input';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import StatusBadge from '../../components/common/StatusBadge';
-import Loader from '../../components/common/Loader';
-import EmptyState from '../../components/common/EmptyState';
+import DataTable from '../../components/common/DataTable';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import useToast from '../../hooks/useToast';
 import {
@@ -115,122 +117,105 @@ const DepartmentsPage = () => {
     }
   };
 
+  const columns = [
+    {
+      key: 'name',
+      header: 'Department',
+      render: (dept) => (
+        <div>
+          <div className="font-medium text-slate-900">{dept.name}</div>
+          {dept.description && (
+            <div className="text-xs text-slate-500">{dept.description}</div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'code',
+      header: 'Code',
+      cellClassName: 'font-mono text-xs text-slate-600',
+      render: (dept) => dept.code || '—',
+    },
+    {
+      key: 'employees',
+      header: 'Headcount',
+      render: (dept) => (
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 tabular-nums">
+          <Users className="h-3.5 w-3.5 text-slate-400" />
+          {dept.activeEmployees ?? 0} active ({dept.totalEmployees ?? 0} total)
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (dept) => (
+        <StatusBadge status={dept.isActive ? 'active' : 'inactive'} />
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      headerClassName: 'text-right',
+      cellClassName: 'text-right whitespace-nowrap',
+      render: (dept) => (
+        <div className="inline-flex items-center gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => handleViewDepartment(dept)}
+          >
+            <Eye className="h-3.5 w-3.5" />
+            View
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => openEditModal(dept)}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            Edit
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setTogglingDept(dept)}
+            className={
+              dept.isActive
+                ? 'text-rose-700 border-rose-200 hover:bg-rose-50'
+                : 'text-emerald-700 border-emerald-200 hover:bg-emerald-50'
+            }
+          >
+            <Power className="h-3.5 w-3.5" />
+            {dept.isActive ? 'Deactivate' : 'Activate'}
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Department Management
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Create, organize, and manage company departments.
-          </p>
-        </div>
+      <PageHeader
+        title="Departments"
+        subtitle="Create, organize, and manage company departments."
+        actions={
+          <Button size="md" onClick={openCreateModal}>
+            <Plus className="h-4 w-4" />
+            Add Department
+          </Button>
+        }
+      />
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
-        >
-          <Plus className="h-4 w-4" />
-          Add Department
-        </button>
-      </div>
+      <DataTable
+        columns={columns}
+        data={departments}
+        loading={loading}
+        error={error}
+        emptyTitle="No departments yet"
+        emptyDescription="Create a department to assign employees."
+      />
 
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        {error && (
-          <div className="p-4">
-            <ErrorAlert message={error} />
-          </div>
-        )}
-
-        {loading ? (
-          <Loader label="Loading departments..." />
-        ) : departments.length === 0 ? (
-          <EmptyState
-            title="No departments yet"
-            description="Create a department to assign employees."
-          />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="px-5 py-3.5">Department</th>
-                  <th className="px-5 py-3.5">Code</th>
-                  <th className="px-5 py-3.5">Employees</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {departments.map((dept) => (
-                  <tr key={dept._id} className="hover:bg-slate-50/80">
-                    <td className="px-5 py-3.5">
-                      <div className="font-medium text-slate-900">
-                        {dept.name}
-                      </div>
-                      {dept.description && (
-                        <div className="text-xs text-slate-500">
-                          {dept.description}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-600">
-                      {dept.code || '—'}
-                    </td>
-                    <td className="px-5 py-3.5 text-slate-700">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-                        <Users className="h-3.5 w-3.5 text-slate-400" />
-                        {dept.activeEmployees ?? 0} active ({dept.totalEmployees ?? 0} total)
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <StatusBadge
-                        status={dept.isActive ? 'active' : 'inactive'}
-                      />
-                    </td>
-                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleViewDepartment(dept)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                          <Eye className="h-3.5 w-3.5" />
-                          View
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(dept)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setTogglingDept(dept)}
-                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
-                            dept.isActive
-                              ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                              : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                          }`}
-                        >
-                          <Power className="h-3.5 w-3.5" />
-                          {dept.isActive ? 'Deactivate' : 'Activate'}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Add/Edit Department Modal */}
       <Modal
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
@@ -242,70 +227,52 @@ const DepartmentsPage = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Department Name *
-              </label>
-              <input
-                type="text"
+              <Input
+                label="Department Name *"
+                placeholder="Engineering"
+                error={errors.name?.message}
                 {...register('name', {
                   required: 'Department name is required',
                   minLength: { value: 2, message: 'At least 2 characters' },
                 })}
-                placeholder="Engineering"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
-              {errors.name && (
-                <p className="mt-1 text-xs text-rose-600">
-                  {errors.name.message}
-                </p>
-              )}
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Code
-              </label>
-              <input
-                type="text"
-                {...register('code')}
-                placeholder="ENG"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm uppercase focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
+            <Input
+              label="Code"
+              placeholder="ENG"
+              className="uppercase"
+              {...register('code')}
+            />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
               Description
             </label>
             <textarea
               rows={3}
               {...register('description')}
               placeholder="Department responsibilities..."
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-lg border border-slate-200 p-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <button
-              type="button"
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => setFormOpen(false)}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
-            >
+            </Button>
+            <Button type="submit" size="sm" disabled={isSubmitting}>
               {isSubmitting ? 'Saving...' : editingDept ? 'Update' : 'Create'}
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>
 
-      {/* View Department Modal */}
       <Modal
         isOpen={Boolean(viewingDept)}
         onClose={() => setViewingDept(null)}
@@ -320,17 +287,18 @@ const DepartmentsPage = () => {
               <StatusBadge
                 status={viewingDept.isActive ? 'active' : 'inactive'}
               />
-              <span className="text-xs text-slate-500">
-                {viewingDept.activeEmployees} active / {viewingDept.totalEmployees} total members
+              <span className="text-xs text-slate-500 tabular-nums">
+                {viewingDept.activeEmployees} active /{' '}
+                {viewingDept.totalEmployees} total members
               </span>
             </div>
 
             {viewingDept.description && (
-              <p className="text-sm text-slate-600">{viewingDept.description}</p>
+              <p className="text-xs text-slate-600">{viewingDept.description}</p>
             )}
 
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+              <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
                 Assigned Employees
               </h4>
               {viewingDept.employees?.length === 0 ? (
@@ -338,16 +306,14 @@ const DepartmentsPage = () => {
                   No employees assigned to this department yet.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
                   {viewingDept.employees.map((emp) => (
                     <div
                       key={emp._id}
                       className="flex items-center justify-between px-3.5 py-2.5 text-xs"
                     >
                       <div>
-                        <p className="font-semibold text-slate-900">
-                          {emp.name}
-                        </p>
+                        <p className="font-medium text-slate-900">{emp.name}</p>
                         <p className="text-slate-500">
                           {emp.designation || emp.role} · {emp.email}
                         </p>
@@ -362,7 +328,6 @@ const DepartmentsPage = () => {
         )}
       </Modal>
 
-      {/* Toggle Status Confirm */}
       <ConfirmDialog
         isOpen={Boolean(togglingDept)}
         onClose={() => setTogglingDept(null)}

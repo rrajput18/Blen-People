@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Pencil, Plus, Power } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
+import Button from '../../components/common/Button';
+import Input from '../../components/common/Input';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import StatusBadge from '../../components/common/StatusBadge';
-import Loader from '../../components/common/Loader';
-import EmptyState from '../../components/common/EmptyState';
+import DataTable from '../../components/common/DataTable';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import useToast from '../../hooks/useToast';
 import {
@@ -124,117 +126,108 @@ const LeaveTypesPage = () => {
     }
   };
 
+  const columns = [
+    {
+      key: 'name',
+      header: 'Leave Policy',
+      render: (lt) => (
+        <div>
+          <div className="font-medium text-slate-900">{lt.name}</div>
+          {lt.description && (
+            <div className="text-xs text-slate-500">{lt.description}</div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'code',
+      header: 'Code',
+      cellClassName: 'font-mono text-xs text-slate-600',
+      render: (lt) => lt.code || '—',
+    },
+    {
+      key: 'yearlyLimit',
+      header: 'Yearly Limit',
+      cellClassName: 'font-medium text-slate-900 tabular-nums text-xs',
+      render: (lt) =>
+        lt.isPaid ? `${lt.yearlyLimit} days / year` : 'Unlimited (Unpaid)',
+    },
+    {
+      key: 'isPaid',
+      header: 'Type',
+      render: (lt) => (
+        <span
+          className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
+            lt.isPaid
+              ? 'bg-indigo-50 text-indigo-700'
+              : 'bg-slate-100 text-slate-600'
+          }`}
+        >
+          {lt.isPaid ? 'Paid' : 'Unpaid'}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (lt) => (
+        <StatusBadge status={lt.isActive ? 'active' : 'inactive'} />
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      headerClassName: 'text-right',
+      cellClassName: 'text-right whitespace-nowrap',
+      render: (lt) => (
+        <div className="inline-flex items-center gap-1.5">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => openEditModal(lt)}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            Edit
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setTogglingType(lt)}
+            className={
+              lt.isActive
+                ? 'text-rose-700 border-rose-200 hover:bg-rose-50'
+                : 'text-emerald-700 border-emerald-200 hover:bg-emerald-50'
+            }
+          >
+            <Power className="h-3.5 w-3.5" />
+            {lt.isActive ? 'Deactivate' : 'Activate'}
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Leave Type Management
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Configure organization leave policies, yearly limits, and status.
-          </p>
-        </div>
+      <PageHeader
+        title="Leave Types"
+        subtitle="Configure organization leave policies, yearly limits, and status."
+        actions={
+          <Button size="md" onClick={openCreateModal}>
+            <Plus className="h-4 w-4" />
+            Add Leave Type
+          </Button>
+        }
+      />
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
-        >
-          <Plus className="h-4 w-4" />
-          Add Leave Type
-        </button>
-      </div>
-
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        {error && (
-          <div className="p-4">
-            <ErrorAlert message={error} />
-          </div>
-        )}
-
-        {loading ? (
-          <Loader label="Loading leave types..." />
-        ) : leaveTypes.length === 0 ? (
-          <EmptyState
-            title="No leave types configured"
-            description="Create a leave type to get started."
-          />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="px-5 py-3.5">Leave Type</th>
-                  <th className="px-5 py-3.5">Code</th>
-                  <th className="px-5 py-3.5">Yearly Limit</th>
-                  <th className="px-5 py-3.5">Policy</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {leaveTypes.map((lt) => (
-                  <tr key={lt._id} className="hover:bg-slate-50/80">
-                    <td className="px-5 py-3.5">
-                      <div className="font-medium text-slate-900">{lt.name}</div>
-                      {lt.description && (
-                        <div className="text-xs text-slate-500">
-                          {lt.description}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-5 py-3.5 text-slate-600 font-mono text-xs">
-                      {lt.code || '—'}
-                    </td>
-                    <td className="px-5 py-3.5 font-semibold text-slate-900">
-                      {lt.isPaid ? `${lt.yearlyLimit} days / year` : 'Unlimited (Unpaid)'}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span
-                        className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
-                          lt.isPaid
-                            ? 'bg-indigo-50 text-indigo-700'
-                            : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {lt.isPaid ? 'Paid' : 'Unpaid'}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <StatusBadge status={lt.isActive ? 'active' : 'inactive'} />
-                    </td>
-                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(lt)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setTogglingType(lt)}
-                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
-                            lt.isActive
-                              ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                              : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                          }`}
-                        >
-                          <Power className="h-3.5 w-3.5" />
-                          {lt.isActive ? 'Deactivate' : 'Activate'}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <DataTable
+        columns={columns}
+        data={leaveTypes}
+        loading={loading}
+        error={error}
+        emptyTitle="No leave types configured"
+        emptyDescription="Create a leave type to get started."
+      />
 
       <Modal
         isOpen={modalOpen}
@@ -247,60 +240,40 @@ const LeaveTypesPage = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Name
-              </label>
-              <input
-                type="text"
+              <Input
+                label="Name *"
+                placeholder="e.g. Casual Leave"
+                error={errors.name?.message}
                 {...register('name', {
                   required: 'Leave type name is required',
                   minLength: { value: 2, message: 'At least 2 characters' },
                 })}
-                placeholder="e.g. Casual Leave"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
-              {errors.name && (
-                <p className="mt-1 text-xs text-rose-600">{errors.name.message}</p>
-              )}
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Code
-              </label>
-              <input
-                type="text"
-                {...register('code')}
-                placeholder="CL"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm uppercase focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
+            <Input
+              label="Code"
+              placeholder="CL"
+              className="uppercase"
+              {...register('code')}
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Yearly Limit (Days)
-              </label>
-              <input
-                type="number"
-                min={0}
-                max={365}
-                {...register('yearlyLimit', {
-                  required: 'Yearly limit is required',
-                  min: { value: 0, message: 'Cannot be negative' },
-                  max: { value: 365, message: 'Cannot exceed 365' },
-                })}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-              {errors.yearlyLimit && (
-                <p className="mt-1 text-xs text-rose-600">
-                  {errors.yearlyLimit.message}
-                </p>
-              )}
-            </div>
+            <Input
+              type="number"
+              label="Yearly Limit (Days)"
+              min={0}
+              max={365}
+              error={errors.yearlyLimit?.message}
+              {...register('yearlyLimit', {
+                required: 'Yearly limit is required',
+                min: { value: 0, message: 'Cannot be negative' },
+                max: { value: 365, message: 'Cannot exceed 365' },
+              })}
+            />
 
-            <label className="flex items-center gap-2.5 pt-5 text-sm font-medium text-slate-700 cursor-pointer">
+            <label className="flex items-center gap-2.5 pt-5 text-xs font-medium text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 {...register('isPaid')}
@@ -311,32 +284,28 @@ const LeaveTypesPage = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
               Description
             </label>
             <textarea
               rows={2}
               {...register('description')}
               placeholder="Optional description..."
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-lg border border-slate-200 p-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <button
-              type="button"
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => setModalOpen(false)}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
-            >
+            </Button>
+            <Button type="submit" size="sm" disabled={isSubmitting}>
               {isSubmitting ? 'Saving...' : editingType ? 'Update' : 'Create'}
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>

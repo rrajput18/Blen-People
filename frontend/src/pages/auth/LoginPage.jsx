@@ -4,6 +4,8 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { Lock, Mail, LogIn } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
 import useToast from '../../hooks/useToast';
+import Button from '../../components/common/Button';
+import Input from '../../components/common/Input';
 import ErrorAlert from '../../components/common/ErrorAlert';
 
 const getLandingPath = (role) => {
@@ -55,16 +57,28 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-sm p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-10 w-10 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm">
-            BP
+    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] px-4 py-12">
+      <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)] p-7">
+        <div className="flex items-center gap-2.5 mb-6">
+          <div className="h-8 w-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+            >
+              <rect x="4" y="4" width="7" height="7" rx="1.5" />
+              <rect x="13" y="4" width="7" height="7" rx="1.5" />
+              <rect x="4" y="13" width="16" height="7" rx="1.5" />
+            </svg>
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">BLEN People</h1>
+            <h1 className="text-base font-semibold tracking-tight text-slate-900">
+              Sign in to BLEN People
+            </h1>
             <p className="text-xs text-slate-500">
-              Sign in to manage attendance &amp; leaves
+              Workforce attendance &amp; leave workspace
             </p>
           </div>
         </div>
@@ -76,76 +90,57 @@ const LoginPage = () => {
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Work Email
-            </label>
-            <div className="relative">
-              <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="email"
-                {...register('email', {
-                  required: 'Email is required',
-                  pattern: {
-                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: 'Enter a valid email address',
-                  },
-                })}
-                placeholder="you@blenpeople.com"
-                className="w-full rounded-xl border border-slate-200 pl-10 pr-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
-            {errors.email && (
-              <p className="mt-1 text-xs text-rose-600">{errors.email.message}</p>
-            )}
-          </div>
+          <Input
+            type="email"
+            label="Work Email"
+            icon={Mail}
+            placeholder="you@blenpeople.com"
+            error={errors.email?.message}
+            {...register('email', {
+              required: 'Email is required',
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: 'Enter a valid email address',
+              },
+            })}
+          />
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="password"
-                {...register('password', {
-                  required: 'Password is required',
-                })}
-                placeholder="••••••••"
-                className="w-full rounded-xl border border-slate-200 pl-10 pr-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
-            {errors.password && (
-              <p className="mt-1 text-xs text-rose-600">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
+          <Input
+            type="password"
+            label="Password"
+            icon={Lock}
+            placeholder="••••••••"
+            error={errors.password?.message}
+            {...register('password', {
+              required: 'Password is required',
+            })}
+          />
 
-          <button
+          <Button
             type="submit"
+            size="lg"
             disabled={isSubmitting}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60 transition-colors"
+            className="w-full"
           >
             <LogIn className="h-4 w-4" />
             {isSubmitting ? 'Signing in...' : 'Sign In'}
-          </button>
+          </Button>
         </form>
 
-        <div className="mt-6 pt-5 border-t border-slate-200">
-          <p className="text-xs font-medium text-slate-500 mb-2.5">
-            Quick Fill Test Accounts:
+        <div className="mt-6 pt-4 border-t border-slate-200">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400 mb-2">
+            Demo Credentials
           </p>
           <div className="grid grid-cols-3 gap-2">
             {DEMO_ACCOUNTS.map((acct) => (
-              <button
+              <Button
                 key={acct.label}
-                type="button"
+                variant="secondary"
+                size="sm"
                 onClick={() => fillDemo(acct)}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition-colors"
               >
                 {acct.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Search } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
 import Input from '../../components/common/Input';
 import StatusBadge from '../../components/common/StatusBadge';
@@ -101,28 +102,23 @@ const TeamMembersPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            Team Members
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            View assigned team members, leave balances, and attendance history.
-          </p>
-        </div>
-
-        <div className="w-full sm:w-72">
-          <Input
-            icon={Search}
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search team by name or email..."
-          />
-        </div>
-      </div>
+      <PageHeader
+        title="Team Members"
+        subtitle="View assigned team members, leave balances, and attendance history."
+        actions={
+          <div className="w-full sm:w-64">
+            <Input
+              icon={Search}
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search team by name or email..."
+            />
+          </div>
+        }
+      />
 
       <DataTable
         columns={columns}

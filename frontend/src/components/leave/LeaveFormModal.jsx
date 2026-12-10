@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { CalendarDays } from 'lucide-react';
 import Modal from '../common/Modal';
+import Button from '../common/Button';
+import Input from '../common/Input';
+import Select from '../common/Select';
 import ErrorAlert from '../common/ErrorAlert';
 import {
   applyLeaveRequest,
@@ -117,18 +120,16 @@ const LeaveFormModal = ({
       isOpen={isOpen}
       onClose={onClose}
       title={isEdit ? 'Edit Leave Request' : 'Apply for Leave'}
-      subtitle="Submit dates and reason for manager approval."
+      subtitle="Submit dates and reason for manager review."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {serverError && <ErrorAlert message={serverError} />}
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-            Leave Type
-          </label>
-          <select
+          <Select
+            label="Leave Type"
+            error={errors.leaveType?.message}
             {...register('leaveType', { required: 'Please select a leave type' })}
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           >
             <option value="">Select leave type</option>
             {leaveTypes.map((lt) => (
@@ -136,16 +137,11 @@ const LeaveFormModal = ({
                 {lt.name} {lt.isPaid ? `(Limit: ${lt.yearlyLimit}/yr)` : '(Unpaid)'}
               </option>
             ))}
-          </select>
-          {errors.leaveType && (
-            <p className="mt-1 text-xs text-rose-600">
-              {errors.leaveType.message}
-            </p>
-          )}
+          </Select>
           {selectedType && selectedType.isPaid && (
             <p className="mt-1 text-xs text-slate-500">
               Available balance ({selectedYear}):{' '}
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-slate-800 tabular-nums">
                 {remainingDays} day(s)
               </span>
             </p>
@@ -153,51 +149,32 @@ const LeaveFormModal = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Start Date
-            </label>
-            <input
-              type="date"
-              {...register('startDate', { required: 'Start date is required' })}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            />
-            {errors.startDate && (
-              <p className="mt-1 text-xs text-rose-600">
-                {errors.startDate.message}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              End Date
-            </label>
-            <input
-              type="date"
-              {...register('endDate', {
-                required: 'End date is required',
-                validate: (val) =>
-                  !startDate ||
-                  val >= startDate ||
-                  'End date cannot be before start date',
-              })}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            />
-            {errors.endDate && (
-              <p className="mt-1 text-xs text-rose-600">
-                {errors.endDate.message}
-              </p>
-            )}
-          </div>
+          <Input
+            type="date"
+            label="Start Date"
+            error={errors.startDate?.message}
+            {...register('startDate', { required: 'Start date is required' })}
+          />
+          <Input
+            type="date"
+            label="End Date"
+            error={errors.endDate?.message}
+            {...register('endDate', {
+              required: 'End date is required',
+              validate: (val) =>
+                !startDate ||
+                val >= startDate ||
+                'End date cannot be before start date',
+            })}
+          />
         </div>
 
         {computedDays > 0 && (
-          <div className="flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-2.5 text-sm text-indigo-800">
+          <div className="flex items-center gap-2 rounded-lg border border-indigo-100 bg-indigo-50/60 px-3.5 py-2 text-xs text-indigo-800">
             <CalendarDays className="h-4 w-4 text-indigo-600 shrink-0" />
             <span>
-              Calculated Leave Duration:{' '}
-              <strong className="font-semibold">
+              Duration:{' '}
+              <strong className="font-semibold tabular-nums">
                 {computedDays} {computedDays === 1 ? 'day' : 'days'}
               </strong>
             </span>
@@ -205,7 +182,7 @@ const LeaveFormModal = ({
         )}
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label className="block text-xs font-medium text-slate-700 mb-1.5">
             Reason
           </label>
           <textarea
@@ -222,33 +199,29 @@ const LeaveFormModal = ({
               },
             })}
             placeholder="Briefly explain the reason for your leave..."
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-lg border border-slate-200 p-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
           />
           {errors.reason && (
             <p className="mt-1 text-xs text-rose-600">{errors.reason.message}</p>
           )}
         </div>
 
-        <div className="pt-2 flex items-center justify-end gap-3">
-          <button
-            type="button"
+        <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={onClose}
             disabled={isSubmitting}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
-          >
+          </Button>
+          <Button type="submit" size="sm" disabled={isSubmitting}>
             {isSubmitting
               ? 'Submitting...'
               : isEdit
               ? 'Update Request'
               : 'Submit Request'}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

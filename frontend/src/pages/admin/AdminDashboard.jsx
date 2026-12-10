@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  AlertCircle,
-  BarChart3,
-  Clock,
-  UserCheck,
-  UserPlus,
-  Users,
-} from 'lucide-react';
-import MetricCard from '../../components/common/MetricCard';
+import { BarChart3, UserPlus } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
 import Button from '../../components/common/Button';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import { CardSkeleton } from '../../components/common/Skeleton';
@@ -39,35 +32,30 @@ const AdminDashboard = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            Organization Overview
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            {data?.todayDate
-              ? `Live workforce attendance and leave metrics for ${formatAttendanceDate(
-                  data.todayDate
-                )}`
-              : 'Live workforce attendance and leave metrics'}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Link to="/admin/reports">
-            <Button variant="secondary" size="md">
-              <BarChart3 className="h-4 w-4" />
-              Reports
-            </Button>
-          </Link>
-          <Link to="/admin/employees/new">
-            <Button size="md">
-              <UserPlus className="h-4 w-4" />
-              Add Employee
-            </Button>
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title="Organization Overview"
+        subtitle={
+          data?.todayDate
+            ? `${formatAttendanceDate(data.todayDate)} · Executive attendance & leave analytics`
+            : 'Executive attendance and leave analytics'
+        }
+        actions={
+          <>
+            <Link to="/admin/reports">
+              <Button variant="secondary" size="md">
+                <BarChart3 className="h-4 w-4" />
+                Reports
+              </Button>
+            </Link>
+            <Link to="/admin/employees/new">
+              <Button size="md">
+                <UserPlus className="h-4 w-4" />
+                Add Employee
+              </Button>
+            </Link>
+          </>
+        }
+      />
 
       {error && <ErrorAlert message={error} />}
 
@@ -75,80 +63,82 @@ const AdminDashboard = () => {
         <CardSkeleton count={4} />
       ) : (
         <>
-          {/* Primary Workforce & Today Attendance Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <MetricCard
-              label="Total Employees"
-              value={summary?.totalEmployees ?? 0}
-              caption={`${summary?.inactiveEmployees ?? 0} deactivated`}
-              icon={Users}
-              accent="indigo"
-            />
-            <MetricCard
-              label="Present Today"
-              value={summary?.presentToday ?? 0}
-              caption="On-time check-ins"
-              icon={UserCheck}
-              accent="emerald"
-            />
-            <MetricCard
-              label="Late Today"
-              value={summary?.lateToday ?? 0}
-              caption="After grace window"
-              icon={Clock}
-              accent="amber"
-            />
-            <MetricCard
-              label="Absent Today"
-              value={summary?.absentToday ?? 0}
-              caption="Not checked in yet"
-              icon={AlertCircle}
-              accent="rose"
-            />
-          </div>
-
-          {/* Restrained Leave Status Summary Strip */}
-          <div className="rounded-xl border border-slate-200 bg-white px-5 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Leave Pipeline
-            </span>
-            <div className="flex flex-wrap items-center gap-6 text-sm">
-              <Link
-                to="/admin/leaves?status=Pending"
-                className="flex items-center gap-2 hover:text-indigo-600"
-              >
-                <span className="h-2 w-2 rounded-full bg-amber-500" />
-                <span className="text-slate-600">Pending Leaves:</span>
-                <span className="font-semibold text-slate-900 tabular-nums">
-                  {summary?.pendingLeaves ?? 0}
-                </span>
-              </Link>
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                <span className="text-slate-600">Approved Leaves:</span>
-                <span className="font-semibold text-slate-900 tabular-nums">
-                  {summary?.approvedLeaves ?? 0}
-                </span>
+          {/* Two-Panel Executive KPI Ledger */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
+              <div className="px-4 py-2 border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                Workforce Today
               </div>
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-rose-500" />
-                <span className="text-slate-600">Rejected Leaves:</span>
-                <span className="font-semibold text-slate-900 tabular-nums">
-                  {summary?.rejectedLeaves ?? 0}
-                </span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+                <div className="px-4 py-3.5">
+                  <p className="text-xs text-slate-500">Total Active</p>
+                  <p className="mt-1 text-xl font-semibold text-slate-900 tabular-nums">
+                    {summary?.totalEmployees ?? 0}
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-xs text-slate-500">Present</p>
+                  <p className="mt-1 text-xl font-semibold text-emerald-700 tabular-nums">
+                    {summary?.presentToday ?? 0}
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-xs text-slate-500">Late</p>
+                  <p className="mt-1 text-xl font-semibold text-amber-700 tabular-nums">
+                    {summary?.lateToday ?? 0}
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-xs text-slate-500">Absent</p>
+                  <p className="mt-1 text-xl font-semibold text-rose-700 tabular-nums">
+                    {summary?.absentToday ?? 0}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
+              <div className="px-4 py-2 border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                Leave Pipeline
+              </div>
+              <div className="grid grid-cols-3 divide-x divide-slate-200">
+                <Link
+                  to="/admin/leaves?status=Pending"
+                  className="px-4 py-3.5 hover:bg-slate-50/70 transition-colors"
+                >
+                  <p className="text-xs text-slate-500">Pending</p>
+                  <p className="mt-1 text-xl font-semibold text-indigo-700 tabular-nums">
+                    {summary?.pendingLeaves ?? 0}
+                  </p>
+                </Link>
+                <div className="px-4 py-3.5">
+                  <p className="text-xs text-slate-500">Approved</p>
+                  <p className="mt-1 text-xl font-semibold text-emerald-700 tabular-nums">
+                    {summary?.approvedLeaves ?? 0}
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-xs text-slate-500">Rejected</p>
+                  <p className="mt-1 text-xl font-semibold text-rose-700 tabular-nums">
+                    {summary?.rejectedLeaves ?? 0}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Charts Grid */}
+          {/* Primary Charts (2-col) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <MonthlyAttendanceChart data={charts?.monthlyAttendance || []} />
             <DepartmentEmployeesChart data={charts?.departmentEmployees || []} />
-            <LeaveDistributionChart data={charts?.leaveDistribution || []} />
-            <AttendanceStatusChart data={charts?.attendanceStatus || []} />
           </div>
 
-          <LeaveUsageChart data={charts?.leaveUsage || []} />
+          {/* Secondary Analytics Row (3-col) */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <AttendanceStatusChart data={charts?.attendanceStatus || []} />
+            <LeaveDistributionChart data={charts?.leaveDistribution || []} />
+            <LeaveUsageChart data={charts?.leaveUsage || []} />
+          </div>
         </>
       )}
     </div>

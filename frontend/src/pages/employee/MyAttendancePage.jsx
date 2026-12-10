@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarCheck2, Clock, Percent } from 'lucide-react';
+import PageHeader from '../../components/common/PageHeader';
 import CheckInOutCard from '../../components/attendance/CheckInOutCard';
 import MetricCard from '../../components/common/MetricCard';
 import Button from '../../components/common/Button';
@@ -28,23 +29,18 @@ const MyAttendancePage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            My Attendance
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Daily check-in console and current month summary.
-          </p>
-        </div>
-
-        <Link to="/attendance/history">
-          <Button variant="secondary" size="md">
-            Full Attendance History
-            <ArrowRight className="h-4 w-4" />
-          </Button>
-        </Link>
-      </div>
+      <PageHeader
+        title="My Attendance"
+        subtitle="Daily check-in console and current month summary."
+        actions={
+          <Link to="/attendance/history">
+            <Button variant="secondary" size="md">
+              Full Attendance History
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+        }
+      />
 
       <CheckInOutCard onAttendanceUpdated={fetchSummary} />
 
