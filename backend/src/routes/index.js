@@ -7,6 +7,7 @@ import leaveTypeRoutes from './leaveTypeRoutes.js';
 import attendanceRoutes from './attendanceRoutes.js';
 import leaveRoutes from './leaveRoutes.js';
 import notificationRoutes from './notificationRoutes.js';
+import dashboardRoutes from './dashboardRoutes.js';
 
 const router = Router();
 
@@ -18,5 +19,6 @@ router.use('/leave-types', leaveTypeRoutes);
 router.use('/attendance', attendanceRoutes);
 router.use('/leaves', leaveRoutes);
 router.use('/notifications', notificationRoutes);
+router.use('/dashboard', dashboardRoutes);
 
 export default router;
