@@ -7,7 +7,7 @@ import useToast from '../../hooks/useToast';
 import ErrorAlert from '../../components/common/ErrorAlert';
 
 const getLandingPath = (role) => {
-  if (role === 'admin') return '/admin/attendance';
+  if (role === 'admin') return '/admin/employees';
   if (role === 'manager') return '/manager/attendance';
   return '/attendance/my';
 };

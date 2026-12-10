@@ -14,11 +14,22 @@ const populateEmployeeQuery = (query) =>
     .populate('manager', 'name email designation role')
     .populate('leaveBalances.leaveType', 'name code yearlyLimit isPaid isActive');
 
-const validateReferences = async ({ department, manager, targetUserId = null }) => {
+const validateReferences = async ({
+  department,
+  manager,
+  targetUserId = null,
+  previousDepartment = null,
+}) => {
   if (department) {
     const deptExists = await Department.findById(department);
     if (!deptExists) {
       throw new AppError('Assigned department not found', 404);
+    }
+    const isChangingDepartment =
+      !previousDepartment ||
+      previousDepartment.toString() !== department.toString();
+    if (isChangingDepartment && !deptExists.isActive) {
+      throw new AppError('Cannot assign an inactive department', 400);
     }
   }
 
@@ -176,6 +187,7 @@ export const updateEmployee = async (id, payload, currentUser) => {
     department: nextDepartment,
     manager: nextManager,
     targetUserId: employee._id,
+    previousDepartment: employee.department,
   });
 
   if (payload.name !== undefined) employee.name = payload.name.trim();

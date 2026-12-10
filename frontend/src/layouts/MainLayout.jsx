@@ -5,6 +5,7 @@ import {
   CalendarClock,
   CalendarDays,
   ClipboardCheck,
+  FolderKanban,
   LogOut,
   Menu,
   SlidersHorizontal,
@@ -17,9 +18,11 @@ import useToast from '../hooks/useToast';
 const getNavItemsForRole = (role) => {
   if (role === 'admin') {
     return [
+      { label: 'Employees', to: '/admin/employees', icon: Users },
+      { label: 'Departments', to: '/admin/departments', icon: FolderKanban },
+      { label: 'Leave Types', to: '/admin/leave-types', icon: SlidersHorizontal },
       { label: 'All Attendance', to: '/admin/attendance', icon: Building2 },
       { label: 'All Leave Requests', to: '/admin/leaves', icon: ClipboardCheck },
-      { label: 'Leave Types', to: '/admin/leave-types', icon: SlidersHorizontal },
       { label: 'My Attendance', to: '/attendance/my', icon: CalendarClock },
       { label: 'My Leaves', to: '/leaves', icon: CalendarDays },
     ];

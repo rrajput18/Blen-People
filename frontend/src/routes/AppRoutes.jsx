@@ -6,6 +6,8 @@ import MyAttendancePage from '../pages/employee/MyAttendancePage';
 import MyLeavesPage from '../pages/employee/MyLeavesPage';
 import AttendanceManagementPage from '../pages/shared/AttendanceManagementPage';
 import LeaveManagementPage from '../pages/shared/LeaveManagementPage';
+import EmployeesPage from '../pages/admin/EmployeesPage';
+import DepartmentsPage from '../pages/admin/DepartmentsPage';
 import LeaveTypesPage from '../pages/admin/LeaveTypesPage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
@@ -13,7 +15,7 @@ import useAuth from '../hooks/useAuth';
 
 const RoleHomeRedirect = () => {
   const { user } = useAuth();
-  if (user?.role === 'admin') return <Navigate to="/admin/attendance" replace />;
+  if (user?.role === 'admin') return <Navigate to="/admin/employees" replace />;
   if (user?.role === 'manager') return <Navigate to="/manager/attendance" replace />;
   return <Navigate to="/attendance/my" replace />;
 };
@@ -53,6 +55,30 @@ const AppRoutes = () => {
         />
 
         <Route
+          path="/admin/employees"
+          element={
+            <RoleRoute allowedRoles={['admin']}>
+              <EmployeesPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/admin/departments"
+          element={
+            <RoleRoute allowedRoles={['admin']}>
+              <DepartmentsPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/admin/leave-types"
+          element={
+            <RoleRoute allowedRoles={['admin']}>
+              <LeaveTypesPage />
+            </RoleRoute>
+          }
+        />
+        <Route
           path="/admin/attendance"
           element={
             <RoleRoute allowedRoles={['admin']}>
@@ -65,14 +91,6 @@ const AppRoutes = () => {
           element={
             <RoleRoute allowedRoles={['admin']}>
               <LeaveManagementPage mode="admin" />
-            </RoleRoute>
-          }
-        />
-        <Route
-          path="/admin/leave-types"
-          element={
-            <RoleRoute allowedRoles={['admin']}>
-              <LeaveTypesPage />
             </RoleRoute>
           }
         />
