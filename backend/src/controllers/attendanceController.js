@@ -1,0 +1,56 @@
+import asyncHandler from '../utils/asyncHandler.js';
+import { sendSuccess } from '../utils/apiResponse.js';
+import {
+  checkInEmployee,
+  checkOutEmployee,
+  getMyAttendanceHistory,
+  listAttendanceRecords,
+} from '../services/attendanceService.js';
+
+export const checkIn = asyncHandler(async (req, res) => {
+  const attendance = await checkInEmployee(req.user._id, req.body);
+
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: 'Checked in successfully',
+    data: attendance,
+  });
+});
+
+export const checkOut = asyncHandler(async (req, res) => {
+  const attendance = await checkOutEmployee(req.user._id, req.body);
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Checked out successfully',
+    data: attendance,
+  });
+});
+
+export const getMyAttendance = asyncHandler(async (req, res) => {
+  const { records, pagination } = await getMyAttendanceHistory(
+    req.user._id,
+    req.query
+  );
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Attendance history fetched successfully',
+    data: records,
+    pagination,
+  });
+});
+
+export const getAllAttendance = asyncHandler(async (req, res) => {
+  const { records, pagination } = await listAttendanceRecords(
+    req.query,
+    req.user
+  );
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Attendance records fetched successfully',
+    data: records,
+    pagination,
+  });
+});
