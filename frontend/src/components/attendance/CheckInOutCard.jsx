@@ -14,6 +14,7 @@ import {
   getMyTodayAttendanceRequest,
 } from '../../services/attendanceService';
 import useToast from '../../hooks/useToast';
+import { useNotifications } from '../../context/NotificationContext';
 import StatusBadge from '../common/StatusBadge';
 import ErrorAlert from '../common/ErrorAlert';
 import {
@@ -22,10 +23,17 @@ import {
   formatTime,
 } from '../../utils/formatDate';
 
-const CheckInOutCard = ({ onAttendanceUpdated }) => {
+const CheckInOutCard = ({
+  onAttendanceUpdated,
+  externalTodayData = undefined,
+  externalLoading = false,
+}) => {
   const { showToast } = useToast();
-  const [todayData, setTodayData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { fetchNotifications } = useNotifications();
+  const hasExternalData = externalTodayData !== undefined;
+
+  const [todayData, setTodayData] = useState(externalTodayData || null);
+  const [loading, setLoading] = useState(hasExternalData ? externalLoading : true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [nowTick, setNowTick] = useState(Date.now());
@@ -43,8 +51,13 @@ const CheckInOutCard = ({ onAttendanceUpdated }) => {
   };
 
   useEffect(() => {
+    if (hasExternalData) {
+      setTodayData(externalTodayData);
+      setLoading(externalLoading);
+      return;
+    }
     fetchToday();
-  }, []);
+  }, [hasExternalData, externalTodayData, externalLoading]);
 
   const record = todayData?.record || null;
   const timezone = todayData?.timezone || 'Asia/Kolkata';
@@ -69,8 +82,13 @@ const CheckInOutCard = ({ onAttendanceUpdated }) => {
     try {
       const res = await checkInRequest();
       showToast(res.message || 'Checked in successfully', 'success');
-      await fetchToday();
-      onAttendanceUpdated?.();
+      if (!hasExternalData) {
+        await fetchToday();
+      }
+      await Promise.all([
+        onAttendanceUpdated?.(),
+        fetchNotifications({ limit: 8, page: 1 }),
+      ]);
     } catch (err) {
       const msg = err.message || 'Unable to check in';
       setError(msg);
@@ -86,8 +104,10 @@ const CheckInOutCard = ({ onAttendanceUpdated }) => {
     try {
       const res = await checkOutRequest();
       showToast(res.message || 'Checked out successfully', 'success');
-      await fetchToday();
-      onAttendanceUpdated?.();
+      if (!hasExternalData) {
+        await fetchToday();
+      }
+      await onAttendanceUpdated?.();
     } catch (err) {
       const msg = err.message || 'Unable to check out';
       setError(msg);

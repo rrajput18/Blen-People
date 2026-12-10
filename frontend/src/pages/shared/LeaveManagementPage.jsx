@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
 import useDebounce from '../../hooks/useDebounce';
 import LeaveFilters from '../../components/leave/LeaveFilters';
@@ -7,18 +8,17 @@ import LeaveReviewModal from '../../components/leave/LeaveReviewModal';
 import { getLeavesRequest } from '../../services/leaveService';
 import { getLeaveTypesRequest } from '../../services/leaveTypeService';
 
-const INITIAL_FILTERS = {
-  search: '',
-  leaveType: '',
-  status: '',
-  date: '',
-};
-
 const LeaveManagementPage = ({ mode = 'admin' }) => {
   const isAdmin = mode === 'admin';
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
 
-  const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [filters, setFilters] = useState(() => ({
+    search: '',
+    leaveType: '',
+    status: searchParams.get('status') || '',
+    date: '',
+  }));
   const debouncedSearch = useDebounce(filters.search, 350);
   const [page, setPage] = useState(1);
   const [leaves, setLeaves] = useState([]);
@@ -92,7 +92,7 @@ const LeaveManagementPage = ({ mode = 'admin' }) => {
           setPage(1);
         }}
         onReset={() => {
-          setFilters(INITIAL_FILTERS);
+          setFilters({ search: '', leaveType: '', status: '', date: '' });
           setPage(1);
         }}
         leaveTypes={leaveTypes}

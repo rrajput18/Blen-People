@@ -48,11 +48,22 @@ const ReportsAnalyticsPage = () => {
       .finally(() => setLoading(false));
   }, []);
 
+  const fetchAllPages = async (fetcher) => {
+    const first = await fetcher({ limit: 100, page: 1 });
+    const all = [...(first.data || [])];
+    const totalPages = first.pagination?.totalPages || 1;
+    for (let p = 2; p <= totalPages; p += 1) {
+      const next = await fetcher({ limit: 100, page: p });
+      all.push(...(next.data || []));
+    }
+    return all;
+  };
+
   const handleExportAttendance = async () => {
     setExporting('attendance');
     try {
-      const res = await getAllAttendanceRequest({ limit: 100, page: 1 });
-      const rows = (res.data || []).map((r) => [
+      const items = await fetchAllPages(getAllAttendanceRequest);
+      const rows = items.map((r) => [
         r.employee?.name || '',
         r.employee?.email || '',
         r.employee?.department?.name || '',
@@ -78,8 +89,8 @@ const ReportsAnalyticsPage = () => {
   const handleExportLeaves = async () => {
     setExporting('leaves');
     try {
-      const res = await getLeavesRequest({ limit: 100, page: 1 });
-      const rows = (res.data || []).map((l) => [
+      const items = await fetchAllPages(getLeavesRequest);
+      const rows = items.map((l) => [
         l.employee?.name || '',
         l.employee?.email || '',
         l.leaveType?.name || '',

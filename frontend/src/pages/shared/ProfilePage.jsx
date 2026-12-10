@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { KeyRound, UserCheck } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
@@ -25,6 +25,15 @@ const ProfilePage = () => {
       phone: user?.phone || '',
     },
   });
+
+  useEffect(() => {
+    if (user) {
+      profileForm.reset({
+        name: user.name || '',
+        phone: user.phone || '',
+      });
+    }
+  }, [user, profileForm]);
 
   const passwordForm = useForm({
     defaultValues: {

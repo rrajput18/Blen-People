@@ -120,7 +120,20 @@ const EmployeeDashboard = () => {
         </div>
       )}
 
-      <CheckInOutCard onAttendanceUpdated={fetchDashboard} />
+      <CheckInOutCard
+        onAttendanceUpdated={fetchDashboard}
+        externalLoading={loading}
+        externalTodayData={
+          data
+            ? {
+                date: data.todayDate,
+                timezone: data.timezone,
+                shiftRules: data.shiftRules,
+                record: data.todayAttendance,
+              }
+            : null
+        }
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Leave Requests */}
