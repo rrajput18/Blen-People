@@ -11,7 +11,7 @@ const Pagination = ({ pagination, onPageChange }) => {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-200 px-4 py-2.5 text-xs text-slate-500 bg-slate-50/40">
       <div className="tabular-nums">
-        Showing <span className="font-medium text-slate-900">{startItem}</span>–
+        Showing <span className="font-medium text-slate-900">{startItem}</span>-
         <span className="font-medium text-slate-900">{endItem}</span> of{' '}
         <span className="font-medium text-slate-900">{total}</span>
       </div>

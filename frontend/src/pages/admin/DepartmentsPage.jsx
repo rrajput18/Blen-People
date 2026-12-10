@@ -134,7 +134,7 @@ const DepartmentsPage = () => {
       key: 'code',
       header: 'Code',
       cellClassName: 'font-mono text-xs text-slate-600',
-      render: (dept) => dept.code || '—',
+      render: (dept) => dept.code || '-',
     },
     {
       key: 'employees',

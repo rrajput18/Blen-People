@@ -239,12 +239,12 @@ const seedDatabase = async () => {
     leaveBalances: makeEmptyBalances(),
   });
 
-  // 4. Leave Requests across Nov 2026 – Dec 2026 (all 4 statuses & all 4 leave types)
+  // 4. Leave Requests across Nov 2026 - Dec 2026 (all 4 statuses & all 4 leave types)
   const leaveSpecs = [
     {
       employee: emp1._id,
       leaveType: casualLeave._id,
-      startDate: makeUTCMidnight(2026, 10, 5), // Nov 5–6
+      startDate: makeUTCMidnight(2026, 10, 5), // Nov 5-6
       endDate: makeUTCMidnight(2026, 10, 6),
       reason: 'Family function out of town',
       status: 'Approved',
@@ -282,7 +282,7 @@ const seedDatabase = async () => {
     {
       employee: emp2._id,
       leaveType: sickLeave._id,
-      startDate: makeUTCMidnight(2026, 10, 11), // Nov 11–12
+      startDate: makeUTCMidnight(2026, 10, 11), // Nov 11-12
       endDate: makeUTCMidnight(2026, 10, 12),
       reason: 'Dental procedure recovery',
       status: 'Approved',
@@ -304,7 +304,7 @@ const seedDatabase = async () => {
     {
       employee: emp3._id,
       leaveType: earnedLeave._id,
-      startDate: makeUTCMidnight(2026, 10, 23), // Nov 23–25
+      startDate: makeUTCMidnight(2026, 10, 23), // Nov 23-25
       endDate: makeUTCMidnight(2026, 10, 25),
       reason: 'Attending design conference & travel',
       status: 'Approved',
@@ -323,7 +323,7 @@ const seedDatabase = async () => {
     {
       employee: emp4._id,
       leaveType: unpaidLeave._id,
-      startDate: makeUTCMidnight(2026, 11, 2), // Dec 2–3
+      startDate: makeUTCMidnight(2026, 11, 2), // Dec 2-3
       endDate: makeUTCMidnight(2026, 11, 3),
       reason: 'Extended personal travel',
       status: 'Approved',
@@ -535,7 +535,7 @@ const seedDatabase = async () => {
     {
       recipient: emp1._id,
       title: 'Leave Approved',
-      message: 'Your Casual Leave request (Nov 5–6, 2026) has been approved.',
+      message: 'Your Casual Leave request (Nov 5-6, 2026) has been approved.',
       type: 'leave_approved',
       relatedId: emp1Approved?._id,
       relatedModel: 'LeaveRequest',

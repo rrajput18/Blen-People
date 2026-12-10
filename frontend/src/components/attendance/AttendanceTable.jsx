@@ -23,7 +23,7 @@ const AttendanceTable = ({
             render: (row) => (
               <div>
                 <div className="font-medium text-slate-900">
-                  {row.employee?.name || '—'}
+                  {row.employee?.name || '-'}
                 </div>
                 <div className="text-xs text-slate-500">
                   {row.employee?.email || ''}
@@ -36,7 +36,7 @@ const AttendanceTable = ({
             header: 'Department',
             render: (row) => (
               <span className="text-xs text-slate-600">
-                {row.employee?.department?.name || '—'}
+                {row.employee?.department?.name || '-'}
               </span>
             ),
           },
@@ -74,7 +74,7 @@ const AttendanceTable = ({
           ? row.workingHoursFormatted || formatMinutesToHours(row.workingMinutes)
           : row.checkInTime
           ? 'In Progress'
-          : '—',
+          : '-',
     },
     {
       key: 'status',

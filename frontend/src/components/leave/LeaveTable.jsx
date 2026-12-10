@@ -38,7 +38,7 @@ const LeaveTable = ({
             render: (leave) => (
               <div>
                 <div className="font-medium text-slate-900">
-                  {leave.employee?.name || '—'}
+                  {leave.employee?.name || '-'}
                 </div>
                 <div className="text-xs text-slate-500">
                   {leave.employee?.department?.name ||
@@ -54,7 +54,7 @@ const LeaveTable = ({
       key: 'leaveType',
       header: 'Policy',
       cellClassName: 'font-medium text-slate-900 whitespace-nowrap',
-      render: (leave) => leave.leaveType?.name || '—',
+      render: (leave) => leave.leaveType?.name || '-',
     },
     {
       key: 'duration',
@@ -132,7 +132,7 @@ const LeaveTable = ({
                 </Button>
               )}
               {!isPending && !canCancelLeave(leave) && (
-                <span className="text-xs text-slate-400">—</span>
+                <span className="text-xs text-slate-400">-</span>
               )}
             </div>
           );

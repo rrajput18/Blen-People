@@ -90,13 +90,13 @@ const TeamMemberDetailPage = () => {
                 <div className="flex justify-between">
                   <span className="text-slate-500">Department</span>
                   <span className="font-medium text-slate-900">
-                    {employee.department?.name || '—'}
+                    {employee.department?.name || '-'}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Phone</span>
                   <span className="font-medium text-slate-900">
-                    {employee.phone || '—'}
+                    {employee.phone || '-'}
                   </span>
                 </div>
                 <div className="flex justify-between">

@@ -70,10 +70,10 @@ const LeaveBalancePage = () => {
                       {isPaid ? 'Paid Leave' : 'Unpaid Leave'}
                     </td>
                     <td className="px-5 py-3.5 tabular-nums text-slate-700">
-                      {isPaid ? `${bal.allocated} days` : '—'}
+                      {isPaid ? `${bal.allocated} days` : '-'}
                     </td>
                     <td className="px-5 py-3.5 tabular-nums text-slate-700">
-                      {isPaid ? `${bal.used} days` : '—'}
+                      {isPaid ? `${bal.used} days` : '-'}
                     </td>
                     <td className="px-5 py-3.5 tabular-nums font-semibold text-slate-900">
                       {isPaid ? `${remaining} days` : 'Unlimited'}

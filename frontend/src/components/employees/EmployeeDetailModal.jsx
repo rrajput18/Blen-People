@@ -36,18 +36,18 @@ const EmployeeDetailModal = ({ isOpen, onClose, employee }) => {
           <div>
             <p className="text-xs text-slate-500">Designation</p>
             <p className="font-medium text-slate-900">
-              {employee.designation || '—'}
+              {employee.designation || '-'}
             </p>
           </div>
           <div>
             <p className="text-xs text-slate-500">Reporting Manager</p>
             <p className="font-medium text-slate-900">
-              {employee.manager?.name || '—'}
+              {employee.manager?.name || '-'}
             </p>
           </div>
           <div>
             <p className="text-xs text-slate-500">Phone</p>
-            <p className="font-medium text-slate-900">{employee.phone || '—'}</p>
+            <p className="font-medium text-slate-900">{employee.phone || '-'}</p>
           </div>
           <div>
             <p className="text-xs text-slate-500">Joining Date</p>

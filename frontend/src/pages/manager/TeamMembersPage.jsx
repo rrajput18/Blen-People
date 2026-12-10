@@ -65,7 +65,7 @@ const TeamMembersPage = () => {
       header: 'Department',
       render: (emp) => (
         <span className="text-slate-700 text-xs">
-          {emp.department?.name || '—'}
+          {emp.department?.name || '-'}
         </span>
       ),
     },

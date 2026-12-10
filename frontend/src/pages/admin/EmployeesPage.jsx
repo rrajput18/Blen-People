@@ -135,7 +135,7 @@ const EmployeesPage = () => {
       key: 'department',
       header: 'Department',
       cellClassName: 'text-xs text-slate-700',
-      render: (emp) => emp.department?.name || '—',
+      render: (emp) => emp.department?.name || '-',
     },
     {
       key: 'role',
@@ -150,7 +150,7 @@ const EmployeesPage = () => {
       key: 'manager',
       header: 'Manager',
       cellClassName: 'text-xs text-slate-700',
-      render: (emp) => emp.manager?.name || '—',
+      render: (emp) => emp.manager?.name || '-',
     },
     {
       key: 'joiningDate',

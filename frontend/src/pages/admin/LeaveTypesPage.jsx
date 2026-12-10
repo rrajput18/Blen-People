@@ -143,7 +143,7 @@ const LeaveTypesPage = () => {
       key: 'code',
       header: 'Code',
       cellClassName: 'font-mono text-xs text-slate-600',
-      render: (lt) => lt.code || '—',
+      render: (lt) => lt.code || '-',
     },
     {
       key: 'yearlyLimit',

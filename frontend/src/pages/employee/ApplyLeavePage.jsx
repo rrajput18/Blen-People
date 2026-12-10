@@ -216,13 +216,13 @@ const ApplyLeavePage = () => {
             <div className="flex justify-between">
               <span className="text-slate-500">Policy</span>
               <span className="font-medium text-slate-900">
-                {selectedType?.name || '—'}
+                {selectedType?.name || '-'}
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Calculated Days</span>
               <span className="font-semibold text-slate-900 tabular-nums">
-                {computedDays > 0 ? `${computedDays} day(s)` : '—'}
+                {computedDays > 0 ? `${computedDays} day(s)` : '-'}
               </span>
             </div>
             <div className="flex justify-between">

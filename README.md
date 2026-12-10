@@ -1,4 +1,4 @@
-# BLEN People — Employee Leave & Attendance Management System
+# BLEN People - Employee Leave & Attendance Management System
 
 A full-stack HR SaaS web application built with **React + Vite + Tailwind CSS**, **Node.js + Express.js**, and **MongoDB + Mongoose** for managing employee attendance, leave workflows, team approvals, and organization analytics.
 
@@ -130,11 +130,11 @@ This syncs all indexes and seeds 4 departments, 4 leave types, 8 users (Admin, 2
 
 ### 5. Run the Application
 ```bash
-# Terminal 1 — Backend (http://localhost:5000)
+# Terminal 1 - Backend (http://localhost:5000)
 cd backend
 npm run dev
 
-# Terminal 2 — Frontend (http://localhost:5173)
+# Terminal 2 - Frontend (http://localhost:5173)
 cd frontend
 npm run dev
 ```
@@ -161,42 +161,42 @@ All responses follow a consistent JSON envelope:
 - **Error:** `{ "success": false, "message": "..." }`
 
 ### Authentication (`/api/auth`)
-- `POST /api/auth/login` — Public. Returns `{ token, user }`.
-- `POST /api/auth/logout` — Protected. Increments `tokenVersion` to invalidate the active JWT.
-- `GET /api/auth/me` — Protected. Returns the authenticated user's profile.
-- `PATCH /api/auth/profile` — Protected. Update own `name` and `phone`.
-- `PATCH /api/auth/change-password` — Protected. Verifies current password and updates hash.
-- `GET /api/auth/system-settings` — Admin only. Returns active shift/timezone settings.
+- `POST /api/auth/login` - Public. Returns `{ token, user }`.
+- `POST /api/auth/logout` - Protected. Increments `tokenVersion` to invalidate the active JWT.
+- `GET /api/auth/me` - Protected. Returns the authenticated user's profile.
+- `PATCH /api/auth/profile` - Protected. Update own `name` and `phone`.
+- `PATCH /api/auth/change-password` - Protected. Verifies current password and updates hash.
+- `GET /api/auth/system-settings` - Admin only. Returns active shift/timezone settings.
 
 ### Employees (`/api/employees`)
-- `GET /api/employees` — Admin (all) / Manager (active assigned team only). Supports `search`, `department`, `role`, `status`, `page`, `limit`.
-- `POST /api/employees` — Admin only. Creates employee and initializes yearly `leaveBalances`.
-- `GET /api/employees/:id` — Admin or assigned Manager.
-- `PUT /api/employees/:id` — Admin only. Updates profile, department, manager, role.
-- `PATCH /api/employees/:id/status` — Admin only. Soft activate/deactivate (`active` / `inactive`).
+- `GET /api/employees` - Admin (all) / Manager (active assigned team only). Supports `search`, `department`, `role`, `status`, `page`, `limit`.
+- `POST /api/employees` - Admin only. Creates employee and initializes yearly `leaveBalances`.
+- `GET /api/employees/:id` - Admin or assigned Manager.
+- `PUT /api/employees/:id` - Admin only. Updates profile, department, manager, role.
+- `PATCH /api/employees/:id/status` - Admin only. Soft activate/deactivate (`active` / `inactive`).
 
 ### Attendance (`/api/attendance`)
-- `POST /api/attendance/check-in` — Protected (self). Marks today's check-in.
-- `POST /api/attendance/check-out` — Protected (self). Marks check-out and calculates working minutes.
-- `GET /api/attendance/my/today` — Protected (self). Returns today's attendance status & shift rules.
-- `GET /api/attendance/my` — Protected (self). Paginated personal history with `date`, `startDate`, `endDate`, `status`.
-- `GET /api/attendance` — Admin (all) / Manager (assigned team). Supports `employee`, `search`, `department`, `date`, `startDate`, `endDate`, `status`, `page`, `limit`.
+- `POST /api/attendance/check-in` - Protected (self). Marks today's check-in.
+- `POST /api/attendance/check-out` - Protected (self). Marks check-out and calculates working minutes.
+- `GET /api/attendance/my/today` - Protected (self). Returns today's attendance status & shift rules.
+- `GET /api/attendance/my` - Protected (self). Paginated personal history with `date`, `startDate`, `endDate`, `status`.
+- `GET /api/attendance` - Admin (all) / Manager (assigned team). Supports `employee`, `search`, `department`, `date`, `startDate`, `endDate`, `status`, `page`, `limit`.
 
 ### Leaves (`/api/leaves`)
-- `POST /api/leaves` — Protected. Validates dates, overlap, and paid balance; notifies manager/admin.
-- `GET /api/leaves` — Role-scoped (`Employee`=self, `Manager`=team/self, `Admin`=all) with `search`, `leaveType`, `status`, `date`, `scope`, `page`, `limit`.
-- `GET /api/leaves/:id` — Owner, assigned Manager, or Admin.
-- `PUT /api/leaves/:id` — Owner only while `Pending`.
-- `PATCH /api/leaves/:id/approve` — Manager (team only) or Admin (never self). Atomic approval + balance deduction.
-- `PATCH /api/leaves/:id/reject` — Manager (team only) or Admin (never self). Requires rejection reason.
-- `PATCH /api/leaves/:id/cancel` — Owner only (`Pending` or future `Approved` leave, restoring balance).
+- `POST /api/leaves` - Protected. Validates dates, overlap, and paid balance; notifies manager/admin.
+- `GET /api/leaves` - Role-scoped (`Employee`=self, `Manager`=team/self, `Admin`=all) with `search`, `leaveType`, `status`, `date`, `scope`, `page`, `limit`.
+- `GET /api/leaves/:id` - Owner, assigned Manager, or Admin.
+- `PUT /api/leaves/:id` - Owner only while `Pending`.
+- `PATCH /api/leaves/:id/approve` - Manager (team only) or Admin (never self). Atomic approval + balance deduction.
+- `PATCH /api/leaves/:id/reject` - Manager (team only) or Admin (never self). Requires rejection reason.
+- `PATCH /api/leaves/:id/cancel` - Owner only (`Pending` or future `Approved` leave, restoring balance).
 
 ### Leave Types, Departments, Dashboards & Notifications
 - `GET /api/leave-types` (Authenticated), `POST /api/leave-types`, `PUT /api/leave-types/:id`, `PATCH /api/leave-types/:id/status` (Admin)
 - `GET /api/departments` (Authenticated), `GET /api/departments/:id`, `POST /api/departments`, `PUT /api/departments/:id`, `PATCH /api/departments/:id/status` (Admin)
 - `GET /api/dashboard/employee` (Authenticated), `GET /api/dashboard/manager` (Manager/Admin), `GET /api/dashboard/admin` (Admin)
 - `GET /api/notifications`, `PATCH /api/notifications/:id/read`, `PATCH /api/notifications/read-all` (Authenticated)
-- `GET /api/health` — Public API & MongoDB health check.
+- `GET /api/health` - Public API & MongoDB health check.
 
 ---
 
@@ -206,7 +206,7 @@ All responses follow a consistent JSON envelope:
    - Shift starts at `09:30` (`COMPANY_TIMEZONE=Asia/Kolkata`) with a `15`-minute grace window (`<= 09:45` $\rightarrow$ `Present`, `> 09:45` $\rightarrow$ `Late`).
    - On check-out, total working minutes `< 240` (`< 4 hours`) reclassifies the day as `Half Day`.
    - Active employees with no check-in record for today are counted as `Absent` in Manager/Admin dashboard summaries.
-   - Monthly attendance percentage counts Monday–Friday elapsed working days in the current month (from joining date if joined mid-month), weighting `Present`/`Late` as `1.0` and `Half Day` as `0.5`.
+   - Monthly attendance percentage counts Monday-Friday elapsed working days in the current month (from joining date if joined mid-month), weighting `Present`/`Late` as `1.0` and `Half Day` as `0.5`.
 2. **Duplicate & Concurrent Attendance:**
    - Enforced at both service level and MongoDB unique index `{ employee: 1, date: 1 }`. Check-out uses an atomic conditional update (`checkOutTime: null`) to prevent race conditions.
 3. **Leave Duration & Balance Rules:**

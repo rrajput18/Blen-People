@@ -108,13 +108,13 @@ const ProfilePage = () => {
             <div className="flex justify-between">
               <span className="text-slate-500">Designation</span>
               <span className="font-medium text-slate-900">
-                {user?.designation || '—'}
+                {user?.designation || '-'}
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Reporting Manager</span>
               <span className="font-medium text-slate-900">
-                {user?.manager?.name || '—'}
+                {user?.manager?.name || '-'}
               </span>
             </div>
             <div className="flex justify-between">

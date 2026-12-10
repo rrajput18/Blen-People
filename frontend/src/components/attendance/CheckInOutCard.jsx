@@ -171,7 +171,7 @@ const CheckInOutCard = ({
             Check-In
           </span>
           <p className="sm:mt-1 text-sm font-semibold text-slate-900 tabular-nums">
-            {loading ? '—' : formatTime(record?.checkInTime, timezone)}
+            {loading ? '-' : formatTime(record?.checkInTime, timezone)}
           </p>
         </div>
 
@@ -181,7 +181,7 @@ const CheckInOutCard = ({
             Check-Out
           </span>
           <p className="sm:mt-1 text-sm font-semibold text-slate-900 tabular-nums">
-            {loading ? '—' : formatTime(record?.checkOutTime, timezone)}
+            {loading ? '-' : formatTime(record?.checkOutTime, timezone)}
           </p>
         </div>
 
@@ -192,7 +192,7 @@ const CheckInOutCard = ({
           </span>
           <p className="sm:mt-1 text-sm font-semibold text-slate-900 tabular-nums">
             {loading
-              ? '—'
+              ? '-'
               : isCheckedIn
               ? `${formatMinutesToHours(liveMinutes)}${
                   !isCheckedOut ? ' · Live' : ''
