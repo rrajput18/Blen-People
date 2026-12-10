@@ -108,6 +108,11 @@ const userSchema = new mongoose.Schema(
       },
       default: 'active',
     },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
     leaveBalances: [leaveBalanceSchema],
   },
   {

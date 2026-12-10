@@ -1,6 +1,6 @@
 import asyncHandler from '../utils/asyncHandler.js';
 import { sendSuccess } from '../utils/apiResponse.js';
-import { getCurrentUser, loginUser } from '../services/authService.js';
+import { getCurrentUser, loginUser, logoutUser } from '../services/authService.js';
 
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
@@ -13,7 +13,9 @@ export const login = asyncHandler(async (req, res) => {
   });
 });
 
-export const logout = asyncHandler(async (_req, res) => {
+export const logout = asyncHandler(async (req, res) => {
+  await logoutUser(req.user._id);
+
   return sendSuccess(res, {
     statusCode: 200,
     message: 'Logged out successfully',

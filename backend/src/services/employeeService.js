@@ -51,9 +51,10 @@ export const listEmployees = async (query, currentUser) => {
   const { page, limit, skip } = getPaginationParams(query);
   const filter = {};
 
-  // Managers can only view employees assigned to their team
+  // Managers can only view active employees assigned to their team
   if (currentUser.role === 'manager') {
     filter.manager = currentUser._id;
+    filter.status = 'active';
   }
 
   if (query.search) {
@@ -141,7 +142,7 @@ export const createEmployee = async (payload) => {
 };
 
 export const updateEmployee = async (id, payload, currentUser) => {
-  const employee = await User.findById(id);
+  const employee = await User.findById(id).select('+tokenVersion');
   if (!employee) {
     throw new AppError('Employee not found', 404);
   }
@@ -180,7 +181,10 @@ export const updateEmployee = async (id, payload, currentUser) => {
   if (payload.name !== undefined) employee.name = payload.name.trim();
   if (payload.phone !== undefined) employee.phone = payload.phone.trim();
   if (payload.designation !== undefined) employee.designation = payload.designation.trim();
-  if (payload.role !== undefined) employee.role = payload.role;
+  if (payload.role !== undefined && payload.role !== employee.role) {
+    employee.role = payload.role;
+    employee.tokenVersion = (employee.tokenVersion ?? 0) + 1;
+  }
   if (payload.department !== undefined) employee.department = nextDepartment;
   if (payload.manager !== undefined) employee.manager = nextManager;
   if (payload.joiningDate !== undefined && payload.joiningDate) {
@@ -197,12 +201,15 @@ export const updateEmployeeStatus = async (id, status, currentUser) => {
     throw new AppError('You cannot deactivate your own account', 400);
   }
 
-  const employee = await User.findById(id);
+  const employee = await User.findById(id).select('+tokenVersion');
   if (!employee) {
     throw new AppError('Employee not found', 404);
   }
 
   employee.status = status;
+  if (status === 'inactive') {
+    employee.tokenVersion = (employee.tokenVersion ?? 0) + 1;
+  }
   await employee.save();
 
   return populateEmployeeQuery(User.findById(employee._id));

@@ -4,14 +4,23 @@ import { User } from '../models/index.js';
 import AppError from '../utils/AppError.js';
 
 const signToken = (user) => {
-  return jwt.sign({ id: user._id, role: user.role }, env.jwtSecret, {
-    expiresIn: env.jwtExpiresIn,
-  });
+  return jwt.sign(
+    {
+      id: user._id,
+      role: user.role,
+      tokenVersion: user.tokenVersion ?? 0,
+    },
+    env.jwtSecret,
+    {
+      expiresIn: env.jwtExpiresIn,
+    }
+  );
 };
 
 const formatAuthUser = (userDoc) => {
   const userObj = userDoc.toObject ? userDoc.toObject() : { ...userDoc };
   delete userObj.password;
+  delete userObj.tokenVersion;
   return userObj;
 };
 
@@ -19,7 +28,7 @@ export const loginUser = async ({ email, password }) => {
   const normalizedEmail = String(email).trim().toLowerCase();
 
   const user = await User.findOne({ email: normalizedEmail })
-    .select('+password')
+    .select('+password +tokenVersion')
     .populate('department', 'name code isActive')
     .populate('manager', 'name email designation')
     .populate('leaveBalances.leaveType', 'name code yearlyLimit isPaid isActive');
@@ -43,6 +52,10 @@ export const loginUser = async ({ email, password }) => {
     token,
     user: formatAuthUser(user),
   };
+};
+
+export const logoutUser = async (userId) => {
+  await User.findByIdAndUpdate(userId, { $inc: { tokenVersion: 1 } });
 };
 
 export const getCurrentUser = async (userId) => {
