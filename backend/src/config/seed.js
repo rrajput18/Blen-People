@@ -9,10 +9,26 @@ import {
   User,
 } from '../models/index.js';
 import {
+  calculateInclusiveLeaveDays,
   getDateYMDInTimezone,
   getYearFromDate,
   normalizeToUTCMidnight,
 } from '../utils/dateUtils.js';
+
+const IST_OFFSET_MS = 330 * 60 * 1000; // Asia/Kolkata UTC+05:30
+
+const istTimeOnDate = (utcMidnightDate, hour, minute) => {
+  return new Date(
+    utcMidnightDate.getTime() +
+      hour * 3600000 +
+      minute * 60000 -
+      IST_OFFSET_MS
+  );
+};
+
+const makeUTCMidnight = (year, monthIndexZeroBased, day) => {
+  return new Date(Date.UTC(year, monthIndexZeroBased, day));
+};
 
 const daysFromToday = (offsetDays) => {
   const now = new Date();
@@ -27,7 +43,6 @@ const seedDatabase = async () => {
   await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 5000 });
   console.log(`[SEED] Connected to MongoDB: ${mongoose.connection.host}`);
 
-  // Ensure schema indexes are synced
   await Promise.all([
     Department.syncIndexes(),
     LeaveType.syncIndexes(),
@@ -37,7 +52,6 @@ const seedDatabase = async () => {
     Notification.syncIndexes(),
   ]);
 
-  // Clear existing collections for deterministic seed state
   await Promise.all([
     Notification.deleteMany({}),
     LeaveRequest.deleteMany({}),
@@ -106,34 +120,14 @@ const seedDatabase = async () => {
 
   const currentYear = getYearFromDate();
 
-  const makeInitialBalances = (usedOverrides = {}) => [
-    {
-      leaveType: casualLeave._id,
-      year: currentYear,
-      allocated: casualLeave.yearlyLimit,
-      used: usedOverrides.casual || 0,
-    },
-    {
-      leaveType: sickLeave._id,
-      year: currentYear,
-      allocated: sickLeave.yearlyLimit,
-      used: usedOverrides.sick || 0,
-    },
-    {
-      leaveType: earnedLeave._id,
-      year: currentYear,
-      allocated: earnedLeave.yearlyLimit,
-      used: usedOverrides.earned || 0,
-    },
-    {
-      leaveType: unpaidLeave._id,
-      year: currentYear,
-      allocated: unpaidLeave.yearlyLimit,
-      used: 0,
-    },
+  const makeEmptyBalances = () => [
+    { leaveType: casualLeave._id, year: currentYear, allocated: casualLeave.yearlyLimit, used: 0 },
+    { leaveType: sickLeave._id, year: currentYear, allocated: sickLeave.yearlyLimit, used: 0 },
+    { leaveType: earnedLeave._id, year: currentYear, allocated: earnedLeave.yearlyLimit, used: 0 },
+    { leaveType: unpaidLeave._id, year: currentYear, allocated: unpaidLeave.yearlyLimit, used: 0 },
   ];
 
-  // 3. Users (Admin -> Managers -> Employees + Inactive Employee)
+  // 3. Users (Admin -> Managers -> Active Employees + Inactive Employee)
   const admin = await User.create({
     name: 'Ananya Verma',
     email: 'admin@blenpeople.com',
@@ -144,7 +138,7 @@ const seedDatabase = async () => {
     role: 'admin',
     joiningDate: new Date('2024-01-15'),
     status: 'active',
-    leaveBalances: makeInitialBalances(),
+    leaveBalances: makeEmptyBalances(),
   });
 
   const engManager = await User.create({
@@ -158,7 +152,7 @@ const seedDatabase = async () => {
     manager: admin._id,
     joiningDate: new Date('2024-03-01'),
     status: 'active',
-    leaveBalances: makeInitialBalances(),
+    leaveBalances: makeEmptyBalances(),
   });
 
   const opsManager = await User.create({
@@ -172,7 +166,7 @@ const seedDatabase = async () => {
     manager: admin._id,
     joiningDate: new Date('2024-04-10'),
     status: 'active',
-    leaveBalances: makeInitialBalances(),
+    leaveBalances: makeEmptyBalances(),
   });
 
   const emp1 = await User.create({
@@ -186,7 +180,7 @@ const seedDatabase = async () => {
     manager: engManager._id,
     joiningDate: new Date('2025-02-10'),
     status: 'active',
-    leaveBalances: makeInitialBalances({ casual: 2 }),
+    leaveBalances: makeEmptyBalances(),
   });
 
   const emp2 = await User.create({
@@ -200,7 +194,7 @@ const seedDatabase = async () => {
     manager: engManager._id,
     joiningDate: new Date('2025-05-12'),
     status: 'active',
-    leaveBalances: makeInitialBalances({ sick: 1 }),
+    leaveBalances: makeEmptyBalances(),
   });
 
   const emp3 = await User.create({
@@ -214,7 +208,7 @@ const seedDatabase = async () => {
     manager: engManager._id,
     joiningDate: new Date('2025-07-01'),
     status: 'active',
-    leaveBalances: makeInitialBalances(),
+    leaveBalances: makeEmptyBalances(),
   });
 
   const emp4 = await User.create({
@@ -228,10 +222,9 @@ const seedDatabase = async () => {
     manager: opsManager._id,
     joiningDate: new Date('2025-08-15'),
     status: 'active',
-    leaveBalances: makeInitialBalances(),
+    leaveBalances: makeEmptyBalances(),
   });
 
-  // Deactivated employee record (must not be treated as active user)
   await User.create({
     name: 'Vikram Joshi',
     email: 'inactive@blenpeople.com',
@@ -243,139 +236,346 @@ const seedDatabase = async () => {
     manager: engManager._id,
     joiningDate: new Date('2024-06-01'),
     status: 'inactive',
-    leaveBalances: makeInitialBalances(),
+    leaveBalances: makeEmptyBalances(),
   });
 
-  // 4. Sample Attendance records (past days; today left open for live check-in demo)
-  const dMinus1 = daysFromToday(-1);
-  const dMinus2 = daysFromToday(-2);
-  const dMinus3 = daysFromToday(-3);
-
-  await Attendance.create([
+  // 4. Leave Requests across Nov 2026 – Dec 2026 (all 4 statuses & all 4 leave types)
+  const leaveSpecs = [
     {
       employee: emp1._id,
-      date: getDateYMDInTimezone(dMinus3),
-      checkInTime: new Date(dMinus3.getTime() + 9 * 3600000 + 20 * 60000),
-      checkOutTime: new Date(dMinus3.getTime() + 18 * 3600000 + 10 * 60000),
-      workingMinutes: 530,
-      status: 'Present',
+      leaveType: casualLeave._id,
+      startDate: makeUTCMidnight(2026, 10, 5), // Nov 5–6
+      endDate: makeUTCMidnight(2026, 10, 6),
+      reason: 'Family function out of town',
+      status: 'Approved',
+      reviewedBy: engManager._id,
+      reviewComment: 'Approved. Have a good trip.',
+      reviewedAt: makeUTCMidnight(2026, 10, 3),
     },
     {
       employee: emp1._id,
-      date: getDateYMDInTimezone(dMinus2),
-      checkInTime: new Date(dMinus2.getTime() + 9 * 3600000 + 25 * 60000),
-      checkOutTime: new Date(dMinus2.getTime() + 18 * 3600000 + 15 * 60000),
-      workingMinutes: 530,
-      status: 'Present',
+      leaveType: sickLeave._id,
+      startDate: makeUTCMidnight(2026, 10, 18), // Nov 18
+      endDate: makeUTCMidnight(2026, 10, 18),
+      reason: 'Seasonal fever and rest',
+      status: 'Approved',
+      reviewedBy: engManager._id,
+      reviewComment: 'Take rest and recover soon.',
+      reviewedAt: makeUTCMidnight(2026, 10, 18),
     },
     {
       employee: emp1._id,
-      date: getDateYMDInTimezone(dMinus1),
-      checkInTime: new Date(dMinus1.getTime() + 10 * 3600000 + 5 * 60000),
-      checkOutTime: new Date(dMinus1.getTime() + 18 * 3600000 + 30 * 60000),
-      workingMinutes: 505,
-      status: 'Late',
+      leaveType: casualLeave._id,
+      startDate: makeUTCMidnight(2026, 11, 1), // Dec 1 (Cancelled)
+      endDate: makeUTCMidnight(2026, 11, 1),
+      reason: 'Bank errands (rescheduled to weekend)',
+      status: 'Cancelled',
+    },
+    {
+      employee: emp1._id,
+      leaveType: earnedLeave._id,
+      startDate: daysFromToday(6),
+      endDate: daysFromToday(8),
+      reason: 'Year-end family vacation',
+      status: 'Pending',
     },
     {
       employee: emp2._id,
-      date: getDateYMDInTimezone(dMinus1),
-      checkInTime: new Date(dMinus1.getTime() + 9 * 3600000 + 30 * 60000),
-      checkOutTime: new Date(dMinus1.getTime() + 13 * 3600000),
-      workingMinutes: 210,
-      status: 'Half Day',
+      leaveType: sickLeave._id,
+      startDate: makeUTCMidnight(2026, 10, 11), // Nov 11–12
+      endDate: makeUTCMidnight(2026, 10, 12),
+      reason: 'Dental procedure recovery',
+      status: 'Approved',
+      reviewedBy: engManager._id,
+      reviewComment: 'Approved.',
+      reviewedAt: makeUTCMidnight(2026, 10, 10),
+    },
+    {
+      employee: emp2._id,
+      leaveType: casualLeave._id,
+      startDate: daysFromToday(4),
+      endDate: daysFromToday(5),
+      reason: 'Personal work',
+      status: 'Rejected',
+      reviewedBy: engManager._id,
+      reviewComment: 'Critical sprint release scheduled on those dates.',
+      reviewedAt: daysFromToday(-1),
     },
     {
       employee: emp3._id,
-      date: getDateYMDInTimezone(dMinus1),
-      checkInTime: new Date(dMinus1.getTime() + 9 * 3600000 + 20 * 60000),
-      checkOutTime: new Date(dMinus1.getTime() + 18 * 3600000 + 5 * 60000),
-      workingMinutes: 525,
-      status: 'Present',
+      leaveType: earnedLeave._id,
+      startDate: makeUTCMidnight(2026, 10, 23), // Nov 23–25
+      endDate: makeUTCMidnight(2026, 10, 25),
+      reason: 'Attending design conference & travel',
+      status: 'Approved',
+      reviewedBy: engManager._id,
+      reviewComment: 'Approved.',
+      reviewedAt: makeUTCMidnight(2026, 10, 19),
+    },
+    {
+      employee: emp3._id,
+      leaveType: casualLeave._id,
+      startDate: daysFromToday(10),
+      endDate: daysFromToday(11),
+      reason: 'Home shifting assistance',
+      status: 'Pending',
     },
     {
       employee: emp4._id,
-      date: getDateYMDInTimezone(dMinus1),
-      checkInTime: new Date(dMinus1.getTime() + 9 * 3600000 + 35 * 60000),
-      checkOutTime: new Date(dMinus1.getTime() + 18 * 3600000 + 20 * 60000),
-      workingMinutes: 525,
-      status: 'Present',
+      leaveType: unpaidLeave._id,
+      startDate: makeUTCMidnight(2026, 11, 2), // Dec 2–3
+      endDate: makeUTCMidnight(2026, 11, 3),
+      reason: 'Extended personal travel',
+      status: 'Approved',
+      reviewedBy: opsManager._id,
+      reviewComment: 'Approved as unpaid leave.',
+      reviewedAt: makeUTCMidnight(2026, 10, 29),
     },
+    {
+      employee: engManager._id,
+      leaveType: casualLeave._id,
+      startDate: makeUTCMidnight(2026, 10, 13), // Nov 13
+      endDate: makeUTCMidnight(2026, 10, 13),
+      reason: 'Family event',
+      status: 'Approved',
+      reviewedBy: admin._id,
+      reviewComment: 'Approved.',
+      reviewedAt: makeUTCMidnight(2026, 10, 11),
+    },
+  ];
+
+  const createdLeaves = await LeaveRequest.create(
+    leaveSpecs.map((spec) => {
+      const startDate = normalizeToUTCMidnight(spec.startDate);
+      const endDate = normalizeToUTCMidnight(spec.endDate);
+      return {
+        ...spec,
+        startDate,
+        endDate,
+        totalDays: calculateInclusiveLeaveDays(startDate, endDate),
+        year: getYearFromDate(startDate),
+      };
+    })
+  );
+
+  // Sync user leaveBalances.used directly from Approved paid leaves
+  const paidLeaveTypeIds = new Set([
+    casualLeave._id.toString(),
+    sickLeave._id.toString(),
+    earnedLeave._id.toString(),
   ]);
 
-  // 5. Sample Leave Requests
-  const approvedStart = normalizeToUTCMidnight(daysFromToday(-10));
-  const approvedEnd = normalizeToUTCMidnight(daysFromToday(-9));
+  const approvedByEmpType = new Map();
+  const approvedDateRangesByEmp = new Map();
 
-  const approvedLeave = await LeaveRequest.create({
-    employee: emp1._id,
-    leaveType: casualLeave._id,
-    startDate: approvedStart,
-    endDate: approvedEnd,
-    totalDays: 2,
-    year: getYearFromDate(approvedStart),
-    reason: 'Family function out of town',
-    status: 'Approved',
-    reviewedBy: engManager._id,
-    reviewComment: 'Approved. Enjoy your time off.',
-    reviewedAt: daysFromToday(-11),
-  });
+  for (const lv of createdLeaves) {
+    if (lv.status !== 'Approved') continue;
 
-  const pendingStart = normalizeToUTCMidnight(daysFromToday(5));
-  const pendingEnd = normalizeToUTCMidnight(daysFromToday(7));
+    const empKey = lv.employee.toString();
+    if (!approvedDateRangesByEmp.has(empKey)) {
+      approvedDateRangesByEmp.set(empKey, []);
+    }
+    approvedDateRangesByEmp.get(empKey).push({
+      startYMD: getDateYMDInTimezone(lv.startDate, 'UTC'),
+      endYMD: getDateYMDInTimezone(lv.endDate, 'UTC'),
+    });
 
-  const pendingLeave = await LeaveRequest.create({
-    employee: emp1._id,
-    leaveType: earnedLeave._id,
-    startDate: pendingStart,
-    endDate: pendingEnd,
-    totalDays: 3,
-    year: getYearFromDate(pendingStart),
-    reason: 'Planned annual trip',
-    status: 'Pending',
-  });
+    const ltKey = lv.leaveType.toString();
+    if (paidLeaveTypeIds.has(ltKey)) {
+      const mapKey = `${empKey}:${ltKey}:${lv.year}`;
+      approvedByEmpType.set(
+        mapKey,
+        (approvedByEmpType.get(mapKey) || 0) + lv.totalDays
+      );
+    }
+  }
 
-  const rejectedStart = normalizeToUTCMidnight(daysFromToday(2));
-  const rejectedEnd = normalizeToUTCMidnight(daysFromToday(3));
+  const allActiveUsers = [
+    admin,
+    engManager,
+    opsManager,
+    emp1,
+    emp2,
+    emp3,
+    emp4,
+  ];
 
-  const rejectedLeave = await LeaveRequest.create({
-    employee: emp2._id,
-    leaveType: casualLeave._id,
-    startDate: rejectedStart,
-    endDate: rejectedEnd,
-    totalDays: 2,
-    year: getYearFromDate(rejectedStart),
-    reason: 'Personal work',
-    status: 'Rejected',
-    reviewedBy: engManager._id,
-    reviewComment: 'Critical sprint release scheduled on those dates.',
-    reviewedAt: daysFromToday(-1),
-  });
+  for (const usr of allActiveUsers) {
+    let changed = false;
+    for (const bal of usr.leaveBalances) {
+      const key = `${usr._id.toString()}:${bal.leaveType.toString()}:${bal.year}`;
+      const usedDays = approvedByEmpType.get(key) || 0;
+      if (usedDays > 0) {
+        bal.used = usedDays;
+        changed = true;
+      }
+    }
+    if (changed) {
+      await usr.save();
+    }
+  }
 
-  // 6. Sample Notifications
+  // 5. Attendance Records from Nov 1, 2026 through yesterday (leaving today open for live Check-In testing)
+  const rangeStart = makeUTCMidnight(2026, 10, 1); // 2026-11-01
+  const todayYMD = getDateYMDInTimezone(new Date(), env.companyTimezone);
+  const yesterday = daysFromToday(-1);
+  const attendanceDocs = [];
+
+  const isOnApprovedLeave = (empIdStr, ymd) => {
+    const ranges = approvedDateRangesByEmp.get(empIdStr) || [];
+    return ranges.some((r) => ymd >= r.startYMD && ymd <= r.endYMD);
+  };
+
+  let cursor = new Date(rangeStart);
+  let dayIndex = 0;
+
+  while (cursor <= yesterday) {
+    const dow = cursor.getUTCDay();
+    const ymd = getDateYMDInTimezone(cursor, 'UTC');
+
+    // Only Mon-Fri working days, never create a record for today
+    if (dow !== 0 && dow !== 6 && ymd < todayYMD) {
+      allActiveUsers.forEach((usr, uIdx) => {
+        const empIdStr = usr._id.toString();
+        if (isOnApprovedLeave(empIdStr, ymd)) {
+          return;
+        }
+
+        const pattern = (dayIndex * 7 + uIdx * 3) % 20;
+
+        if (pattern === 19) {
+          // Recorded Absent day (no check-in/check-out)
+          attendanceDocs.push({
+            employee: usr._id,
+            date: ymd,
+            checkInTime: null,
+            checkOutTime: null,
+            workingMinutes: 0,
+            status: 'Absent',
+            notes: 'Unscheduled absence',
+          });
+          return;
+        }
+
+        if (pattern === 17) {
+          // Half Day
+          const checkIn = istTimeOnDate(cursor, 9, 32);
+          const checkOut = istTimeOnDate(cursor, 13, 12);
+          attendanceDocs.push({
+            employee: usr._id,
+            date: ymd,
+            checkInTime: checkIn,
+            checkOutTime: checkOut,
+            workingMinutes: 220,
+            status: 'Half Day',
+            notes: 'Left early for personal appointment',
+          });
+          return;
+        }
+
+        if (pattern === 3 || pattern === 11 || pattern === 15) {
+          // Late arrival
+          const lateMin = 50 + (uIdx % 10); // 09:50..09:59 or 10:05
+          const checkIn =
+            pattern === 15
+              ? istTimeOnDate(cursor, 10, 8 + uIdx)
+              : istTimeOnDate(cursor, 9, lateMin);
+          const checkOut = istTimeOnDate(cursor, 18, 25 + (uIdx % 15));
+          const mins = Math.floor((checkOut - checkIn) / 60000);
+          attendanceDocs.push({
+            employee: usr._id,
+            date: ymd,
+            checkInTime: checkIn,
+            checkOutTime: checkOut,
+            workingMinutes: mins,
+            status: 'Late',
+          });
+          return;
+        }
+
+        // Standard Present day
+        const inMin = 12 + ((dayIndex + uIdx * 5) % 28); // 09:12..09:39
+        const outMin = 5 + ((dayIndex * 3 + uIdx * 7) % 35); // 18:05..18:39
+        const checkIn = istTimeOnDate(cursor, 9, inMin);
+        const checkOut = istTimeOnDate(cursor, 18, outMin);
+        const mins = Math.floor((checkOut - checkIn) / 60000);
+
+        attendanceDocs.push({
+          employee: usr._id,
+          date: ymd,
+          checkInTime: checkIn,
+          checkOutTime: checkOut,
+          workingMinutes: mins,
+          status: 'Present',
+        });
+      });
+      dayIndex += 1;
+    }
+
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+
+  await Attendance.insertMany(attendanceDocs);
+
+  // 6. Notifications
+  const emp1Approved = createdLeaves.find(
+    (l) => l.employee.equals(emp1._id) && l.status === 'Approved'
+  );
+  const emp1Pending = createdLeaves.find(
+    (l) => l.employee.equals(emp1._id) && l.status === 'Pending'
+  );
+  const emp2Rejected = createdLeaves.find(
+    (l) => l.employee.equals(emp2._id) && l.status === 'Rejected'
+  );
+  const emp3Pending = createdLeaves.find(
+    (l) => l.employee.equals(emp3._id) && l.status === 'Pending'
+  );
+
   await Notification.create([
     {
       recipient: emp1._id,
       title: 'Leave Approved',
-      message: 'Your leave request has been approved.',
+      message: 'Your Casual Leave request (Nov 5–6, 2026) has been approved.',
       type: 'leave_approved',
-      relatedId: approvedLeave._id,
+      relatedId: emp1Approved?._id,
       relatedModel: 'LeaveRequest',
+      isRead: true,
+    },
+    {
+      recipient: emp1._id,
+      title: 'Sick Leave Approved',
+      message: 'Your Sick Leave request (Nov 18, 2026) has been approved.',
+      type: 'leave_approved',
+      relatedId: emp1Approved?._id,
+      relatedModel: 'LeaveRequest',
+      isRead: false,
     },
     {
       recipient: emp2._id,
       title: 'Leave Rejected',
-      message: 'Your leave request has been rejected.',
+      message: 'Your Casual Leave request has been rejected.',
       type: 'leave_rejected',
-      relatedId: rejectedLeave._id,
+      relatedId: emp2Rejected?._id,
       relatedModel: 'LeaveRequest',
+      isRead: false,
     },
     {
       recipient: engManager._id,
       title: 'Pending Leave Approval',
-      message: `New leave request from ${emp1.name} requires your approval.`,
+      message: `New Earned Leave request from ${emp1.name} requires your approval.`,
       type: 'leave_applied',
-      relatedId: pendingLeave._id,
+      relatedId: emp1Pending?._id,
       relatedModel: 'LeaveRequest',
+      isRead: false,
+    },
+    {
+      recipient: engManager._id,
+      title: 'Pending Leave Approval',
+      message: `New Casual Leave request from ${emp3.name} requires your approval.`,
+      type: 'leave_applied',
+      relatedId: emp3Pending?._id,
+      relatedModel: 'LeaveRequest',
+      isRead: false,
     },
   ]);
 
@@ -383,6 +583,9 @@ const seedDatabase = async () => {
 
   console.log('\n[SEED] Database seeded successfully!');
   console.log('--------------------------------------------------');
+  console.log(
+    `Attendance Window: 2026-11-01 -> ${getDateYMDInTimezone(yesterday, 'UTC')} (${dayIndex} working days)`
+  );
   console.log(
     `Counts -> Departments: ${await Department.countDocuments()}, LeaveTypes: ${await LeaveType.countDocuments()}, Users: ${await User.countDocuments()} (Active: ${activeUserCount}), Attendance: ${await Attendance.countDocuments()}, LeaveRequests: ${await LeaveRequest.countDocuments()}, Notifications: ${await Notification.countDocuments()}`
   );
