@@ -1,0 +1,156 @@
+[
+  {
+    "testId": "RBAC-001",
+    "area": "RBAC",
+    "scenario": "Employee A accesses Employee B profile & leave request",
+    "expected": "403 Forbidden",
+    "actual": "GET /employees/:id=403, GET /leaves/:id=403",
+    "status": "PASS",
+    "evidenceFiles": [
+      "test-evidence/rbac/RBAC-001-employee-cross-access.json"
+    ]
+  },
+  {
+    "testId": "RBAC-002",
+    "area": "RBAC",
+    "scenario": "Employee A attempts Admin APIs and leave approval",
+    "expected": "403 Forbidden on all",
+    "actual": "403, 403, 403",
+    "status": "PASS",
+    "evidenceFiles": [
+      "test-evidence/rbac/RBAC-002-employee-admin-and-approval.json"
+    ]
+  },
+  {
+    "testId": "RBAC-003",
+    "area": "RBAC",
+    "scenario": "Manager A cross-team access (Emp C), Admin dashboard, and inactive query",
+    "expected": "403 on cross-team/Admin; active-only on /employees",
+    "actual": "empC=403, att=403, approve=403, admin=403, inactiveCount=2",
+    "status": "PASS",
+    "evidenceFiles": [
+      "test-evidence/rbac/RBAC-003-manager-cross-team-and-admin.json"
+    ]
+  },
+  {
+    "testId": "RBAC-004",
+    "area": "Security",
+    "scenario": "Inactive login, missing/invalid/expired/tampered JWT, and post-logout reuse",
+    "expected": "403 on inactive; 401 on invalid/expired/tampered/logged-out JWTs",
+    "actual": "inactive=403, missing=401, invalid=401, expired=401, tampered=401, postLogout=401",
+    "status": "PASS",
+    "evidenceFiles": [
+      "test-evidence/rbac/RBAC-004-jwt-and-inactive-security.json"
+    ]
+  },
+  {
+    "testId": "RBAC-005",
+    "area": "Security",
+    "scenario": "Role escalation via profile update & owner/status tampering on leave create",
+    "expected": "Role remains employee; created leave owned by Emp A with status Pending",
+    "actual": "role=employee, leaveEmp=6b1bd82b7f7b455c4ae8b45f, leaveStatus=Pending",
+    "status": "PASS",
+    "evidenceFiles": [
+      "test-evidence/rbac/RBAC-005-privilege-escalation-tampering.json"
+    ]
+  },
+  {
+    "testId": "LEAVE-001",
+    "area": "Leave Balance",
+    "scenario": "Full paid/unpaid balance reservation, approval, repeat approval, rejection, and approved cancellation",
+    "expected": "Over-pending blocked (400), repeat approve 409, single deduction (used=2), restore on cancel (used=0)",
+    "actual": "overPending=400, unpaid=201, app=200/409, clUsedAfterApp=2, clUsedAfterCancel=0",
+    "status": "PASS",
+    "evidenceFiles": [
+      "test-evidence/leave-balance/LEAVE-001-balance-lifecycle-before-after.json"
+    ]
+  },
+  {
+    "testId": "LEAVE-002",
+    "area": "Concurrency / Leave Balance",
+    "scenario": "Adversarial: Two simultaneous Sick Leave applications (7d + 7d = 14d > 10d limit)",
+    "expected": "At most one 7d request accepted; total pending days <= 10",
+    "actual": "statuses=[201, 201], totalPendingDays=14",
+    "status": "FAIL",
+    "evidenceFiles": [
+      "test-evidence/leave-balance/LEAVE-002-concurrent-apply-race.json"
+    ]
+  },
+  {
+    "testId": "LEAVE-003",
+    "area": "Leave Balance",
+    "scenario": "Leave request crossing calendar-year boundary (2026-12-30 to 2027-01-02)",
+    "expected": "Handles multi-year allocation or documents year assignment clearly",
+    "actual": "status=201, assignedYear=2026, totalDays=4",
+    "status": "PARTIAL",
+    "evidenceFiles": [
+      "test-evidence/leave-balance/LEAVE-003-cross-year-boundary.json"
+    ]
+  },
+  {
+    "testId": "LEAVE-004",
+    "area": "Concurrency",
+    "scenario": "Adversarial: Concurrent Manager approve (2d) vs Employee edit (5d) on same leave",
+    "expected": "Final leave status, totalDays, and deducted balance remain 100% consistent",
+    "actual": "approve=200, edit=200, dbStatus=Approved, dbDays=5, clUsed=2",
+    "status": "FAIL",
+    "evidenceFiles": [
+      "test-evidence/leave-balance/LEAVE-004-concurrent-approve-vs-edit.json"
+    ]
+  },
+  {
+    "testId": "OVERLAP-001",
+    "area": "Overlapping Leaves",
+    "scenario": "Inclusive boundary overlaps (11-13, 12-14, 08-10 blocked; 13-15, 05-09 allowed)",
+    "expected": "409 on overlaps, 201 on adjacent non-overlapping dates",
+    "actual": "11-13=409, 12-14=409, 08-10=409, 13-15=201, 05-09=400",
+    "status": "FAIL",
+    "evidenceFiles": [
+      "test-evidence/overlapping-leaves/OVERLAP-001-cases-and-concurrency.json"
+    ]
+  },
+  {
+    "testId": "OVERLAP-002",
+    "area": "Concurrency / Overlap",
+    "scenario": "Adversarial: Two simultaneous overlapping leave submissions (Nov 10-12 & Nov 11-13)",
+    "expected": "Exactly 1 created (201) and 1 rejected (409)",
+    "actual": "statuses=[201, 201], dbDocsCount=2",
+    "status": "FAIL",
+    "evidenceFiles": [
+      "test-evidence/overlapping-leaves/OVERLAP-001-cases-and-concurrency.json"
+    ]
+  },
+  {
+    "testId": "ATT-001",
+    "area": "Attendance / Concurrency",
+    "scenario": "Checkout before checkin (400), concurrent check-in ([201,409]), tamper ignore, concurrent checkout ([200,409])",
+    "expected": "Only 1 DB attendance doc for Emp A, Half Day status (<240m), zero duplicates",
+    "actual": "beforeCi=400, ci=201/409, co=200/409, dbCount=1, status=Half Day",
+    "status": "PASS",
+    "evidenceFiles": [
+      "test-evidence/attendance/ATT-001-lifecycle-and-concurrency.json"
+    ]
+  },
+  {
+    "testId": "EXCEL-001",
+    "area": "Excel Export",
+    "scenario": "Manager Excel export endpoint (GET /api/attendance/export)",
+    "expected": "200 OK with .xlsx workbook (Attendance Details + Attendance Summary)",
+    "actual": "HTTP 404 (Route not found: GET /api/attendance/export?startDate=2026-12-01&endDate=2026-12-10) - feature was removed per prior user request",
+    "status": "FAIL",
+    "evidenceFiles": [
+      "test-evidence/excel-export/EXCEL-001-export-endpoint-status.json"
+    ]
+  },
+  {
+    "testId": "VAL-001",
+    "area": "Input Validation",
+    "scenario": "NoSQL injection login, invalid ObjectId, invalid date (Feb 30), invalid status, invalid role",
+    "expected": "All rejected with 400 Bad Request",
+    "actual": "nosql=400, badId=400, feb30=201, badStatus=400, badRole=400",
+    "status": "FAIL",
+    "evidenceFiles": [
+      "test-evidence/api-responses/VAL-001-negative-and-injection.json"
+    ]
+  }
+]

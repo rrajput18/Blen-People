@@ -1,0 +1,267 @@
+{
+  "profileUpdate": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Profile updated successfully",
+      "data": {
+        "user": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "phone": "",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE",
+            "isActive": true
+          },
+          "designation": "Developer",
+          "role": "employee",
+          "manager": {
+            "_id": "6b1bd82b7f7b455c4ae8b45b",
+            "name": "Manager A",
+            "email": "manager.a@qa-blen.test",
+            "designation": "Engineering Manager"
+          },
+          "joiningDate": "2025-01-10T00:00:00.000Z",
+          "status": "active",
+          "leaveBalances": [
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b451",
+                "name": "Casual Leave",
+                "code": "CL",
+                "yearlyLimit": 12,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2026,
+              "allocated": 12,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b452",
+                "name": "Sick Leave",
+                "code": "SL",
+                "yearlyLimit": 10,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2026,
+              "allocated": 10,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b453",
+                "name": "Earned Leave",
+                "code": "EL",
+                "yearlyLimit": 15,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2026,
+              "allocated": 15,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b454",
+                "name": "Unpaid Leave",
+                "code": "UL",
+                "yearlyLimit": 0,
+                "isPaid": false,
+                "isActive": true
+              },
+              "year": 2026,
+              "allocated": 0,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b451",
+                "name": "Casual Leave",
+                "code": "CL",
+                "yearlyLimit": 12,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2027,
+              "allocated": 12,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b452",
+                "name": "Sick Leave",
+                "code": "SL",
+                "yearlyLimit": 10,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2027,
+              "allocated": 10,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b453",
+                "name": "Earned Leave",
+                "code": "EL",
+                "yearlyLimit": 15,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2027,
+              "allocated": 15,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b454",
+                "name": "Unpaid Leave",
+                "code": "UL",
+                "yearlyLimit": 0,
+                "isPaid": false,
+                "isActive": true
+              },
+              "year": 2027,
+              "allocated": 0,
+              "used": 0
+            }
+          ],
+          "createdAt": "2026-12-11T11:02:03.357Z",
+          "updatedAt": "2026-12-11T11:02:03.357Z",
+          "__v": 0
+        }
+      }
+    }
+  },
+  "empAAfterTamper": {
+    "_id": {
+      "buffer": {
+        "0": 107,
+        "1": 27,
+        "2": 216,
+        "3": 43,
+        "4": 127,
+        "5": 123,
+        "6": 69,
+        "7": 92,
+        "8": 74,
+        "9": 232,
+        "10": 180,
+        "11": 95
+      }
+    },
+    "role": "employee",
+    "status": "active"
+  },
+  "tamperedLeaveCreate": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd82f7f7b455c4ae8b4e2",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b451",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-09-01T00:00:00.000Z",
+        "endDate": "2027-09-01T00:00:00.000Z",
+        "totalDays": 1,
+        "year": 2027,
+        "reason": "Tampering check",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:02:07.419Z",
+        "updatedAt": "2026-12-11T11:02:07.419Z",
+        "__v": 0
+      }
+    }
+  },
+  "dbLeaveCreated": {
+    "_id": {
+      "buffer": {
+        "0": 107,
+        "1": 27,
+        "2": 216,
+        "3": 47,
+        "4": 127,
+        "5": 123,
+        "6": 69,
+        "7": 92,
+        "8": 74,
+        "9": 232,
+        "10": 180,
+        "11": 226
+      }
+    },
+    "employee": {
+      "buffer": {
+        "0": 107,
+        "1": 27,
+        "2": 216,
+        "3": 43,
+        "4": 127,
+        "5": 123,
+        "6": 69,
+        "7": 92,
+        "8": 74,
+        "9": 232,
+        "10": 180,
+        "11": 95
+      }
+    },
+    "leaveType": {
+      "buffer": {
+        "0": 107,
+        "1": 27,
+        "2": 216,
+        "3": 42,
+        "4": 127,
+        "5": 123,
+        "6": 69,
+        "7": 92,
+        "8": 74,
+        "9": 232,
+        "10": 180,
+        "11": 81
+      }
+    },
+    "startDate": "2027-09-01T00:00:00.000Z",
+    "endDate": "2027-09-01T00:00:00.000Z",
+    "totalDays": 1,
+    "year": 2027,
+    "reason": "Tampering check",
+    "status": "Pending",
+    "reviewedBy": null,
+    "reviewComment": "",
+    "reviewedAt": null,
+    "createdAt": "2026-12-11T11:02:07.419Z",
+    "updatedAt": "2026-12-11T11:02:07.419Z",
+    "__v": 0
+  }
+}

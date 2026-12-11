@@ -1,0 +1,308 @@
+{
+  "created": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd8397f7b455c4ae8b5b4",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b451",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-10-04T00:00:00.000Z",
+        "endDate": "2027-10-05T00:00:00.000Z",
+        "totalDays": 2,
+        "year": 2027,
+        "reason": "Initial 2-day leave before race",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:02:17.034Z",
+        "updatedAt": "2026-12-11T11:02:17.034Z",
+        "__v": 0
+      }
+    }
+  },
+  "approveResponse": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Leave request approved successfully",
+      "data": {
+        "_id": "6b1bd8397f7b455c4ae8b5b4",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b451",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-10-04T00:00:00.000Z",
+        "endDate": "2027-10-08T00:00:00.000Z",
+        "totalDays": 5,
+        "year": 2027,
+        "reason": "Edited to 5 days during approval",
+        "status": "Approved",
+        "reviewedBy": {
+          "_id": "6b1bd82b7f7b455c4ae8b45b",
+          "name": "Manager A",
+          "email": "manager.a@qa-blen.test",
+          "designation": "Engineering Manager",
+          "role": "manager"
+        },
+        "reviewComment": "Approved in race",
+        "reviewedAt": "2026-12-11T11:02:17.547Z",
+        "createdAt": "2026-12-11T11:02:17.034Z",
+        "updatedAt": "2026-12-11T11:02:17.599Z",
+        "__v": 0
+      }
+    }
+  },
+  "editResponse": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Leave request updated successfully",
+      "data": {
+        "_id": "6b1bd8397f7b455c4ae8b5b4",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b451",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-10-04T00:00:00.000Z",
+        "endDate": "2027-10-08T00:00:00.000Z",
+        "totalDays": 5,
+        "year": 2027,
+        "reason": "Edited to 5 days during approval",
+        "status": "Approved",
+        "reviewedBy": {
+          "_id": "6b1bd82b7f7b455c4ae8b45b",
+          "name": "Manager A",
+          "email": "manager.a@qa-blen.test",
+          "designation": "Engineering Manager",
+          "role": "manager"
+        },
+        "reviewComment": "Approved in race",
+        "reviewedAt": "2026-12-11T11:02:17.547Z",
+        "createdAt": "2026-12-11T11:02:17.034Z",
+        "updatedAt": "2026-12-11T11:02:17.599Z",
+        "__v": 0
+      }
+    }
+  },
+  "dbLeaveAfter": {
+    "_id": {
+      "buffer": {
+        "0": 107,
+        "1": 27,
+        "2": 216,
+        "3": 57,
+        "4": 127,
+        "5": 123,
+        "6": 69,
+        "7": 92,
+        "8": 74,
+        "9": 232,
+        "10": 181,
+        "11": 180
+      }
+    },
+    "employee": {
+      "buffer": {
+        "0": 107,
+        "1": 27,
+        "2": 216,
+        "3": 43,
+        "4": 127,
+        "5": 123,
+        "6": 69,
+        "7": 92,
+        "8": 74,
+        "9": 232,
+        "10": 180,
+        "11": 95
+      }
+    },
+    "leaveType": {
+      "buffer": {
+        "0": 107,
+        "1": 27,
+        "2": 216,
+        "3": 42,
+        "4": 127,
+        "5": 123,
+        "6": 69,
+        "7": 92,
+        "8": 74,
+        "9": 232,
+        "10": 180,
+        "11": 81
+      }
+    },
+    "startDate": "2027-10-04T00:00:00.000Z",
+    "endDate": "2027-10-08T00:00:00.000Z",
+    "totalDays": 5,
+    "year": 2027,
+    "reason": "Edited to 5 days during approval",
+    "status": "Approved",
+    "reviewedBy": {
+      "buffer": {
+        "0": 107,
+        "1": 27,
+        "2": 216,
+        "3": 43,
+        "4": 127,
+        "5": 123,
+        "6": 69,
+        "7": 92,
+        "8": 74,
+        "9": 232,
+        "10": 180,
+        "11": 91
+      }
+    },
+    "reviewComment": "Approved in race",
+    "reviewedAt": "2026-12-11T11:02:17.547Z",
+    "createdAt": "2026-12-11T11:02:17.034Z",
+    "updatedAt": "2026-12-11T11:02:17.599Z",
+    "__v": 0
+  },
+  "balanceAfter": {
+    "userId": "6b1bd82b7f7b455c4ae8b45f",
+    "name": "Employee A",
+    "role": "employee",
+    "status": "active",
+    "leaveBalances": [
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b451",
+        "name": "Casual Leave",
+        "code": "CL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 12,
+        "used": 0,
+        "remaining": 12
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b452",
+        "name": "Sick Leave",
+        "code": "SL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 10,
+        "used": 0,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b453",
+        "name": "Earned Leave",
+        "code": "EL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 15,
+        "used": 0,
+        "remaining": 15
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b454",
+        "name": "Unpaid Leave",
+        "code": "UL",
+        "isPaid": false,
+        "year": 2026,
+        "allocated": 0,
+        "used": 0,
+        "remaining": 0
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b451",
+        "name": "Casual Leave",
+        "code": "CL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 12,
+        "used": 2,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b452",
+        "name": "Sick Leave",
+        "code": "SL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 10,
+        "used": 0,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b453",
+        "name": "Earned Leave",
+        "code": "EL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 15,
+        "used": 0,
+        "remaining": 15
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b454",
+        "name": "Unpaid Leave",
+        "code": "UL",
+        "isPaid": false,
+        "year": 2027,
+        "allocated": 0,
+        "used": 0,
+        "remaining": 0
+      }
+    ]
+  }
+}

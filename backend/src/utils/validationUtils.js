@@ -33,3 +33,19 @@ export const isValidDateYMD = (dateStr) => {
 export const isNonNegativeInteger = (val) => {
   return Number.isInteger(val) && val >= 0;
 };
+
+export const isValidStrictCalendarDate = (value) => {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}(T.*)?$/.test(trimmed)) {
+    return false;
+  }
+  const ymd = trimmed.slice(0, 10);
+  if (!isValidDateYMD(ymd)) {
+    return false;
+  }
+  if (trimmed.length > 10) {
+    return !Number.isNaN(Date.parse(trimmed));
+  }
+  return true;
+};

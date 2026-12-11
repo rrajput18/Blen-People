@@ -1,4 +1,5 @@
 import { body, param } from 'express-validator';
+import { isValidStrictCalendarDate } from '../utils/validationUtils.js';
 
 export const createEmployeeValidator = [
   body('name')
@@ -40,7 +41,7 @@ export const createEmployeeValidator = [
     .withMessage('Invalid manager ID'),
   body('joiningDate')
     .optional({ nullable: true, checkFalsy: true })
-    .isISO8601()
+    .custom((val) => isValidStrictCalendarDate(val))
     .withMessage('Invalid joining date format'),
 ];
 
@@ -79,7 +80,7 @@ export const updateEmployeeValidator = [
     .withMessage('Invalid manager ID'),
   body('joiningDate')
     .optional({ nullable: true, checkFalsy: true })
-    .isISO8601()
+    .custom((val) => isValidStrictCalendarDate(val))
     .withMessage('Invalid joining date format'),
 ];
 

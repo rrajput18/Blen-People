@@ -1,5 +1,8 @@
 import { body, param, query } from 'express-validator';
-import { isValidDateYMD } from '../utils/validationUtils.js';
+import {
+  isValidDateYMD,
+  isValidStrictCalendarDate,
+} from '../utils/validationUtils.js';
 
 export const createLeaveValidator = [
   body('leaveType')
@@ -12,13 +15,13 @@ export const createLeaveValidator = [
     .notEmpty()
     .withMessage('Start date is required')
     .bail()
-    .isISO8601()
+    .custom((val) => isValidStrictCalendarDate(val))
     .withMessage('Invalid start date'),
   body('endDate')
     .notEmpty()
     .withMessage('End date is required')
     .bail()
-    .isISO8601()
+    .custom((val) => isValidStrictCalendarDate(val))
     .withMessage('Invalid end date'),
   body('reason')
     .trim()
@@ -37,11 +40,11 @@ export const updateLeaveValidator = [
     .withMessage('Invalid leave type ID'),
   body('startDate')
     .optional()
-    .isISO8601()
+    .custom((val) => isValidStrictCalendarDate(val))
     .withMessage('Invalid start date'),
   body('endDate')
     .optional()
-    .isISO8601()
+    .custom((val) => isValidStrictCalendarDate(val))
     .withMessage('Invalid end date'),
   body('reason')
     .optional()

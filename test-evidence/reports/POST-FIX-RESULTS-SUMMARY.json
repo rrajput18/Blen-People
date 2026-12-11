@@ -1,0 +1,52 @@
+[
+  {
+    "testId": "LEAVE-002",
+    "scenario": "Two simultaneous Sick Leave applications (7d + 7d > 10d limit)",
+    "expected": "One 201 and one 400; totalPendingDays <= 10",
+    "actual": "statuses=[400, 201], totalPendingDays=7",
+    "status": "PASS",
+    "evidenceFiles": [
+      "test-evidence/leave-balance/POST-FIX-LEAVE-002-concurrent-apply.json"
+    ]
+  },
+  {
+    "testId": "LEAVE-004",
+    "scenario": "Concurrent Manager approve vs Employee edit on same leave",
+    "expected": "Final status, totalDays, and CL used remain consistent",
+    "actual": "approve=200, edit=200, dbStatus=Approved, dbDays=5, clUsed=5",
+    "status": "PASS",
+    "evidenceFiles": [
+      "test-evidence/leave-balance/POST-FIX-LEAVE-004-concurrent-approve-vs-edit.json"
+    ]
+  },
+  {
+    "testId": "OVERLAP-001",
+    "scenario": "All 5 inclusive overlap boundary checks",
+    "expected": "409 on overlaps (11-13, 12-14, 08-10); 201 on non-overlaps (13-15, 05-09)",
+    "actual": "11-13=409, 12-14=409, 08-10=409, 13-15=201, 05-09=201",
+    "status": "PASS",
+    "evidenceFiles": [
+      "test-evidence/overlapping-leaves/POST-FIX-OVERLAP-001-002-results.json"
+    ]
+  },
+  {
+    "testId": "OVERLAP-002",
+    "scenario": "Two simultaneous overlapping leave submissions (Nov 10-12 & Nov 11-13)",
+    "expected": "Exactly [201, 409] and dbDocsCount=1",
+    "actual": "statuses=[201, 409], dbDocsCount=1",
+    "status": "PASS",
+    "evidenceFiles": [
+      "test-evidence/overlapping-leaves/POST-FIX-OVERLAP-001-002-results.json"
+    ]
+  },
+  {
+    "testId": "VAL-001",
+    "scenario": "Strict calendar date rejection (2027-02-30)",
+    "expected": "400 Bad Request",
+    "actual": "HTTP 400: Invalid start date",
+    "status": "PASS",
+    "evidenceFiles": [
+      "test-evidence/api-responses/POST-FIX-VAL-001-strict-dates.json"
+    ]
+  }
+]

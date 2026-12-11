@@ -29,11 +29,21 @@ const populateLeaveQuery = (query) =>
     .populate('leaveType', 'name code yearlyLimit isPaid isActive')
     .populate('reviewedBy', 'name email role designation');
 
+const acquireEmployeeLeaveLock = async (employeeId, session = null) => {
+  if (!session) return;
+  await User.findOneAndUpdate(
+    { _id: employeeId },
+    { $inc: { __v: 1 } },
+    { session }
+  );
+};
+
 const ensureNoOverlap = async ({
   employeeId,
   startDate,
   endDate,
   excludeLeaveId = null,
+  session = null,
 }) => {
   const overlapQuery = {
     employee: employeeId,
@@ -46,7 +56,7 @@ const ensureNoOverlap = async ({
     overlapQuery._id = { $ne: excludeLeaveId };
   }
 
-  const overlapping = await LeaveRequest.findOne(overlapQuery);
+  const overlapping = await LeaveRequest.findOne(overlapQuery).session(session);
   if (overlapping) {
     throw new AppError(
       'You already have an overlapping leave request for the selected dates',
@@ -92,13 +102,15 @@ const ensureSufficientPaidBalance = async ({
   year,
   requestedDays,
   excludeLeaveId = null,
+  session = null,
 }) => {
   if (!leaveTypeDoc.isPaid) return;
 
   const { balanceEntry } = await ensureAndGetBalanceEntry(
     employeeId,
     leaveTypeDoc,
-    year
+    year,
+    session
   );
 
   const pendingFilter = {
@@ -111,7 +123,9 @@ const ensureSufficientPaidBalance = async ({
     pendingFilter._id = { $ne: excludeLeaveId };
   }
 
-  const pendingLeaves = await LeaveRequest.find(pendingFilter).select('totalDays');
+  const pendingLeaves = await LeaveRequest.find(pendingFilter)
+    .select('totalDays')
+    .session(session);
   const pendingDays = pendingLeaves.reduce((sum, item) => sum + item.totalDays, 0);
   const effectiveAvailable = balanceEntry.allocated - balanceEntry.used - pendingDays;
 
@@ -137,28 +151,40 @@ export const createLeaveRequest = async (currentUser, payload) => {
   const totalDays = calculateInclusiveLeaveDays(startDate, endDate);
   const year = getYearFromDate(startDate);
 
-  await ensureNoOverlap({
-    employeeId: currentUser._id,
-    startDate,
-    endDate,
-  });
+  const leaveRequest = await runInTransaction(async (session) => {
+    await acquireEmployeeLeaveLock(currentUser._id, session);
 
-  await ensureSufficientPaidBalance({
-    employeeId: currentUser._id,
-    leaveTypeDoc,
-    year,
-    requestedDays: totalDays,
-  });
+    await ensureNoOverlap({
+      employeeId: currentUser._id,
+      startDate,
+      endDate,
+      session,
+    });
 
-  const leaveRequest = await LeaveRequest.create({
-    employee: currentUser._id,
-    leaveType: leaveTypeDoc._id,
-    startDate,
-    endDate,
-    totalDays,
-    year,
-    reason: payload.reason.trim(),
-    status: 'Pending',
+    await ensureSufficientPaidBalance({
+      employeeId: currentUser._id,
+      leaveTypeDoc,
+      year,
+      requestedDays: totalDays,
+      session,
+    });
+
+    const [created] = await LeaveRequest.create(
+      [
+        {
+          employee: currentUser._id,
+          leaveType: leaveTypeDoc._id,
+          startDate,
+          endDate,
+          totalDays,
+          year,
+          reason: payload.reason.trim(),
+          status: 'Pending',
+        },
+      ],
+      { session }
+    );
+    return created;
   });
 
   // Notify assigned manager or active admins
@@ -296,61 +322,83 @@ export const getLeaveRequestById = async (leaveId, currentUser) => {
 };
 
 export const updateLeaveRequest = async (leaveId, payload, currentUser) => {
-  const leave = await LeaveRequest.findById(leaveId);
-  if (!leave) {
-    throw new AppError('Leave request not found', 404);
-  }
+  const updatedLeave = await runInTransaction(async (session) => {
+    await acquireEmployeeLeaveLock(currentUser._id, session);
 
-  if (leave.employee.toString() !== currentUser._id.toString()) {
-    throw new AppError('Access denied: you can only edit your own leave requests', 403);
-  }
+    const leave = await LeaveRequest.findById(leaveId).session(session);
+    if (!leave) {
+      throw new AppError('Leave request not found', 404);
+    }
 
-  if (leave.status !== 'Pending') {
-    throw new AppError('Only pending leave requests can be edited', 400);
-  }
+    if (leave.employee.toString() !== currentUser._id.toString()) {
+      throw new AppError(
+        'Access denied: you can only edit your own leave requests',
+        403
+      );
+    }
 
-  const targetLeaveTypeId = payload.leaveType || leave.leaveType;
-  const leaveTypeDoc = await LeaveType.findById(targetLeaveTypeId);
-  if (!leaveTypeDoc || !leaveTypeDoc.isActive) {
-    throw new AppError('Selected leave type is unavailable or inactive', 400);
-  }
+    if (leave.status !== 'Pending') {
+      throw new AppError('Only pending leave requests can be edited', 409);
+    }
 
-  const startDate = payload.startDate
-    ? normalizeToUTCMidnight(payload.startDate)
-    : leave.startDate;
-  const endDate = payload.endDate
-    ? normalizeToUTCMidnight(payload.endDate)
-    : leave.endDate;
+    const targetLeaveTypeId = payload.leaveType || leave.leaveType;
+    const leaveTypeDoc = await LeaveType.findById(targetLeaveTypeId).session(
+      session
+    );
+    if (!leaveTypeDoc || !leaveTypeDoc.isActive) {
+      throw new AppError('Selected leave type is unavailable or inactive', 400);
+    }
 
-  const totalDays = calculateInclusiveLeaveDays(startDate, endDate);
-  const year = getYearFromDate(startDate);
+    const startDate = payload.startDate
+      ? normalizeToUTCMidnight(payload.startDate)
+      : leave.startDate;
+    const endDate = payload.endDate
+      ? normalizeToUTCMidnight(payload.endDate)
+      : leave.endDate;
 
-  await ensureNoOverlap({
-    employeeId: currentUser._id,
-    startDate,
-    endDate,
-    excludeLeaveId: leave._id,
+    const totalDays = calculateInclusiveLeaveDays(startDate, endDate);
+    const year = getYearFromDate(startDate);
+
+    await ensureNoOverlap({
+      employeeId: currentUser._id,
+      startDate,
+      endDate,
+      excludeLeaveId: leave._id,
+      session,
+    });
+
+    await ensureSufficientPaidBalance({
+      employeeId: currentUser._id,
+      leaveTypeDoc,
+      year,
+      requestedDays: totalDays,
+      excludeLeaveId: leave._id,
+      session,
+    });
+
+    const nextFields = {
+      leaveType: leaveTypeDoc._id,
+      startDate,
+      endDate,
+      totalDays,
+      year,
+      ...(payload.reason !== undefined ? { reason: payload.reason.trim() } : {}),
+    };
+
+    const updated = await LeaveRequest.findOneAndUpdate(
+      { _id: leaveId, employee: currentUser._id, status: 'Pending' },
+      { $set: nextFields },
+      { new: true, runValidators: true, session }
+    );
+
+    if (!updated) {
+      throw new AppError('Only pending leave requests can be edited', 409);
+    }
+
+    return updated;
   });
 
-  await ensureSufficientPaidBalance({
-    employeeId: currentUser._id,
-    leaveTypeDoc,
-    year,
-    requestedDays: totalDays,
-    excludeLeaveId: leave._id,
-  });
-
-  leave.leaveType = leaveTypeDoc._id;
-  leave.startDate = startDate;
-  leave.endDate = endDate;
-  leave.totalDays = totalDays;
-  leave.year = year;
-  if (payload.reason !== undefined) {
-    leave.reason = payload.reason.trim();
-  }
-
-  await leave.save();
-  return populateLeaveQuery(LeaveRequest.findById(leave._id));
+  return populateLeaveQuery(LeaveRequest.findById(updatedLeave._id));
 };
 
 const verifyReviewerAuthority = async (leave, currentUser, session = null) => {
@@ -386,6 +434,8 @@ export const approveLeaveRequest = async (leaveId, payload = {}, currentUser) =>
     if (!existing) {
       throw new AppError('Leave request not found', 404);
     }
+
+    await acquireEmployeeLeaveLock(existing.employee, session);
 
     await verifyReviewerAuthority(existing, currentUser, session);
 
@@ -556,6 +606,7 @@ export const rejectLeaveRequest = async (leaveId, payload = {}, currentUser) => 
 
 export const cancelLeaveRequest = async (leaveId, currentUser) => {
   const cancelledLeave = await runInTransaction(async (session) => {
+    await acquireEmployeeLeaveLock(currentUser._id, session);
     const leave = await LeaveRequest.findById(leaveId).session(session);
     if (!leave) {
       throw new AppError('Leave request not found', 404);

@@ -1,0 +1,44 @@
+{
+  "inactiveLogin": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "message": "Your account has been deactivated. Contact an administrator."
+    }
+  },
+  "missingToken": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "message": "Authentication required. Please provide a valid token."
+    }
+  },
+  "invalidToken": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "message": "Invalid authentication token"
+    }
+  },
+  "expiredToken": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "message": "Authentication token has expired"
+    }
+  },
+  "tamperedSecretToken": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "message": "Invalid authentication token"
+    }
+  },
+  "reusedAfterLogout": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "message": "Session has been logged out or invalidated. Please login again."
+    }
+  }
+}

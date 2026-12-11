@@ -1,0 +1,687 @@
+{
+  "balanceBefore": {
+    "userId": "6b1bd82b7f7b455c4ae8b45f",
+    "name": "Employee A",
+    "role": "employee",
+    "status": "active",
+    "leaveBalances": [
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b451",
+        "name": "Casual Leave",
+        "code": "CL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 12,
+        "used": 0,
+        "remaining": 12
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b452",
+        "name": "Sick Leave",
+        "code": "SL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 10,
+        "used": 0,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b453",
+        "name": "Earned Leave",
+        "code": "EL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 15,
+        "used": 0,
+        "remaining": 15
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b454",
+        "name": "Unpaid Leave",
+        "code": "UL",
+        "isPaid": false,
+        "year": 2026,
+        "allocated": 0,
+        "used": 0,
+        "remaining": 0
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b451",
+        "name": "Casual Leave",
+        "code": "CL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 12,
+        "used": 0,
+        "remaining": 12
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b452",
+        "name": "Sick Leave",
+        "code": "SL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 10,
+        "used": 0,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b453",
+        "name": "Earned Leave",
+        "code": "EL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 15,
+        "used": 0,
+        "remaining": 15
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b454",
+        "name": "Unpaid Leave",
+        "code": "UL",
+        "isPaid": false,
+        "year": 2027,
+        "allocated": 0,
+        "used": 0,
+        "remaining": 0
+      }
+    ]
+  },
+  "apply2Days": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd8307f7b455c4ae8b4f8",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b451",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-07-05T00:00:00.000Z",
+        "endDate": "2027-07-06T00:00:00.000Z",
+        "totalDays": 2,
+        "year": 2027,
+        "reason": "Short casual break",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:02:08.130Z",
+        "updatedAt": "2026-12-11T11:02:08.130Z",
+        "__v": 0
+      }
+    }
+  },
+  "apply10DaysRemaining": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd8307f7b455c4ae8b509",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b451",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-07-12T00:00:00.000Z",
+        "endDate": "2027-07-21T00:00:00.000Z",
+        "totalDays": 10,
+        "year": 2027,
+        "reason": "Exact remaining 10 days (12 - 2 pending)",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:02:08.661Z",
+        "updatedAt": "2026-12-11T11:02:08.661Z",
+        "__v": 0
+      }
+    }
+  },
+  "apply1DayOverPending": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "message": "Insufficient leave balance. Available: 0 day(s), requested: 1 day(s)"
+    }
+  },
+  "apply3DaysUnpaid": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd8317f7b455c4ae8b520",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b454",
+          "name": "Unpaid Leave",
+          "code": "UL",
+          "yearlyLimit": 0,
+          "isPaid": false,
+          "isActive": true
+        },
+        "startDate": "2027-08-02T00:00:00.000Z",
+        "endDate": "2027-08-04T00:00:00.000Z",
+        "totalDays": 3,
+        "year": 2027,
+        "reason": "Unpaid test leave",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:02:09.373Z",
+        "updatedAt": "2026-12-11T11:02:09.373Z",
+        "__v": 0
+      }
+    }
+  },
+  "approveFirst": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Leave request approved successfully",
+      "data": {
+        "_id": "6b1bd8307f7b455c4ae8b4f8",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b451",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-07-05T00:00:00.000Z",
+        "endDate": "2027-07-06T00:00:00.000Z",
+        "totalDays": 2,
+        "year": 2027,
+        "reason": "Short casual break",
+        "status": "Approved",
+        "reviewedBy": {
+          "_id": "6b1bd82b7f7b455c4ae8b45b",
+          "name": "Manager A",
+          "email": "manager.a@qa-blen.test",
+          "designation": "Engineering Manager",
+          "role": "manager"
+        },
+        "reviewComment": "Approved once",
+        "reviewedAt": "2026-12-11T11:02:09.885Z",
+        "createdAt": "2026-12-11T11:02:08.130Z",
+        "updatedAt": "2026-12-11T11:02:09.886Z",
+        "__v": 0
+      }
+    }
+  },
+  "approveRepeat": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "message": "Only pending leave requests can be approved"
+    }
+  },
+  "balanceAfterApprove": {
+    "userId": "6b1bd82b7f7b455c4ae8b45f",
+    "name": "Employee A",
+    "role": "employee",
+    "status": "active",
+    "leaveBalances": [
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b451",
+        "name": "Casual Leave",
+        "code": "CL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 12,
+        "used": 0,
+        "remaining": 12
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b452",
+        "name": "Sick Leave",
+        "code": "SL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 10,
+        "used": 0,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b453",
+        "name": "Earned Leave",
+        "code": "EL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 15,
+        "used": 0,
+        "remaining": 15
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b454",
+        "name": "Unpaid Leave",
+        "code": "UL",
+        "isPaid": false,
+        "year": 2026,
+        "allocated": 0,
+        "used": 0,
+        "remaining": 0
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b451",
+        "name": "Casual Leave",
+        "code": "CL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 12,
+        "used": 2,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b452",
+        "name": "Sick Leave",
+        "code": "SL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 10,
+        "used": 0,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b453",
+        "name": "Earned Leave",
+        "code": "EL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 15,
+        "used": 0,
+        "remaining": 15
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b454",
+        "name": "Unpaid Leave",
+        "code": "UL",
+        "isPaid": false,
+        "year": 2027,
+        "allocated": 0,
+        "used": 0,
+        "remaining": 0
+      }
+    ]
+  },
+  "reject10Days": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Leave request rejected successfully",
+      "data": {
+        "_id": "6b1bd8307f7b455c4ae8b509",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b451",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-07-12T00:00:00.000Z",
+        "endDate": "2027-07-21T00:00:00.000Z",
+        "totalDays": 10,
+        "year": 2027,
+        "reason": "Exact remaining 10 days (12 - 2 pending)",
+        "status": "Rejected",
+        "reviewedBy": {
+          "_id": "6b1bd82b7f7b455c4ae8b45b",
+          "name": "Manager A",
+          "email": "manager.a@qa-blen.test",
+          "designation": "Engineering Manager",
+          "role": "manager"
+        },
+        "reviewComment": "Coverage needed",
+        "reviewedAt": "2026-12-11T11:02:11.078Z",
+        "createdAt": "2026-12-11T11:02:08.661Z",
+        "updatedAt": "2026-12-11T11:02:11.079Z",
+        "__v": 0
+      }
+    }
+  },
+  "balanceAfterReject": {
+    "userId": "6b1bd82b7f7b455c4ae8b45f",
+    "name": "Employee A",
+    "role": "employee",
+    "status": "active",
+    "leaveBalances": [
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b451",
+        "name": "Casual Leave",
+        "code": "CL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 12,
+        "used": 0,
+        "remaining": 12
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b452",
+        "name": "Sick Leave",
+        "code": "SL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 10,
+        "used": 0,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b453",
+        "name": "Earned Leave",
+        "code": "EL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 15,
+        "used": 0,
+        "remaining": 15
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b454",
+        "name": "Unpaid Leave",
+        "code": "UL",
+        "isPaid": false,
+        "year": 2026,
+        "allocated": 0,
+        "used": 0,
+        "remaining": 0
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b451",
+        "name": "Casual Leave",
+        "code": "CL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 12,
+        "used": 2,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b452",
+        "name": "Sick Leave",
+        "code": "SL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 10,
+        "used": 0,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b453",
+        "name": "Earned Leave",
+        "code": "EL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 15,
+        "used": 0,
+        "remaining": 15
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b454",
+        "name": "Unpaid Leave",
+        "code": "UL",
+        "isPaid": false,
+        "year": 2027,
+        "allocated": 0,
+        "used": 0,
+        "remaining": 0
+      }
+    ]
+  },
+  "cancelUnpaid": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Leave request cancelled successfully",
+      "data": {
+        "_id": "6b1bd8317f7b455c4ae8b520",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b454",
+          "name": "Unpaid Leave",
+          "code": "UL",
+          "yearlyLimit": 0,
+          "isPaid": false,
+          "isActive": true
+        },
+        "startDate": "2027-08-02T00:00:00.000Z",
+        "endDate": "2027-08-04T00:00:00.000Z",
+        "totalDays": 3,
+        "year": 2027,
+        "reason": "Unpaid test leave",
+        "status": "Cancelled",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:02:09.373Z",
+        "updatedAt": "2026-12-11T11:02:11.530Z",
+        "__v": 0
+      }
+    }
+  },
+  "cancelApproved2Days": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Leave request cancelled successfully",
+      "data": {
+        "_id": "6b1bd8307f7b455c4ae8b4f8",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b451",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-07-05T00:00:00.000Z",
+        "endDate": "2027-07-06T00:00:00.000Z",
+        "totalDays": 2,
+        "year": 2027,
+        "reason": "Short casual break",
+        "status": "Cancelled",
+        "reviewedBy": {
+          "_id": "6b1bd82b7f7b455c4ae8b45b",
+          "name": "Manager A",
+          "email": "manager.a@qa-blen.test",
+          "designation": "Engineering Manager",
+          "role": "manager"
+        },
+        "reviewComment": "Approved once",
+        "reviewedAt": "2026-12-11T11:02:09.885Z",
+        "createdAt": "2026-12-11T11:02:08.130Z",
+        "updatedAt": "2026-12-11T11:02:11.969Z",
+        "__v": 0
+      }
+    }
+  },
+  "balanceAfterCancelApproved": {
+    "userId": "6b1bd82b7f7b455c4ae8b45f",
+    "name": "Employee A",
+    "role": "employee",
+    "status": "active",
+    "leaveBalances": [
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b451",
+        "name": "Casual Leave",
+        "code": "CL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 12,
+        "used": 0,
+        "remaining": 12
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b452",
+        "name": "Sick Leave",
+        "code": "SL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 10,
+        "used": 0,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b453",
+        "name": "Earned Leave",
+        "code": "EL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 15,
+        "used": 0,
+        "remaining": 15
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b454",
+        "name": "Unpaid Leave",
+        "code": "UL",
+        "isPaid": false,
+        "year": 2026,
+        "allocated": 0,
+        "used": 0,
+        "remaining": 0
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b451",
+        "name": "Casual Leave",
+        "code": "CL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 12,
+        "used": 0,
+        "remaining": 12
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b452",
+        "name": "Sick Leave",
+        "code": "SL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 10,
+        "used": 0,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b453",
+        "name": "Earned Leave",
+        "code": "EL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 15,
+        "used": 0,
+        "remaining": 15
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b454",
+        "name": "Unpaid Leave",
+        "code": "UL",
+        "isPaid": false,
+        "year": 2027,
+        "allocated": 0,
+        "used": 0,
+        "remaining": 0
+      }
+    ]
+  }
+}

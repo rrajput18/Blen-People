@@ -1,0 +1,11 @@
+{
+  "endpoint": "GET /api/attendance/export?startDate=2026-12-01&endDate=2026-12-10",
+  "note": "Previously removed per explicit user request in commit 9ff74b9",
+  "actualResponse": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "message": "Route not found: GET /api/attendance/export?startDate=2026-12-01&endDate=2026-12-10"
+    }
+  }
+}

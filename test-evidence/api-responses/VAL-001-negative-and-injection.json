@@ -1,0 +1,97 @@
+{
+  "nosqlInjectionLogin": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "message": "Please provide a valid email address",
+      "errors": [
+        {
+          "field": "email",
+          "message": "Please provide a valid email address"
+        }
+      ]
+    }
+  },
+  "invalidObjectId": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "message": "Invalid employee ID",
+      "errors": [
+        {
+          "field": "id",
+          "message": "Invalid employee ID"
+        }
+      ]
+    }
+  },
+  "invalidCalendarDate": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd83f7f7b455c4ae8b673",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b451",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-03-02T00:00:00.000Z",
+        "endDate": "2027-03-03T00:00:00.000Z",
+        "totalDays": 2,
+        "year": 2027,
+        "reason": "Nonexistent calendar date",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:02:23.644Z",
+        "updatedAt": "2026-12-11T11:02:23.644Z",
+        "__v": 0
+      }
+    }
+  },
+  "invalidStatusFilter": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "message": "Invalid attendance status filter",
+      "errors": [
+        {
+          "field": "status",
+          "message": "Invalid attendance status filter"
+        }
+      ]
+    }
+  },
+  "invalidRoleAssign": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "message": "Role must be employee, manager, or admin",
+      "errors": [
+        {
+          "field": "role",
+          "message": "Role must be employee, manager, or admin"
+        }
+      ]
+    }
+  }
+}

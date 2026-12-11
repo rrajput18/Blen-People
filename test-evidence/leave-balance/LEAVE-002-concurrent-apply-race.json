@@ -1,0 +1,303 @@
+{
+  "balanceBefore": {
+    "userId": "6b1bd82b7f7b455c4ae8b45f",
+    "name": "Employee A",
+    "role": "employee",
+    "status": "active",
+    "leaveBalances": [
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b451",
+        "name": "Casual Leave",
+        "code": "CL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 12,
+        "used": 0,
+        "remaining": 12
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b452",
+        "name": "Sick Leave",
+        "code": "SL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 10,
+        "used": 0,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b453",
+        "name": "Earned Leave",
+        "code": "EL",
+        "isPaid": true,
+        "year": 2026,
+        "allocated": 15,
+        "used": 0,
+        "remaining": 15
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b454",
+        "name": "Unpaid Leave",
+        "code": "UL",
+        "isPaid": false,
+        "year": 2026,
+        "allocated": 0,
+        "used": 0,
+        "remaining": 0
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b451",
+        "name": "Casual Leave",
+        "code": "CL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 12,
+        "used": 0,
+        "remaining": 12
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b452",
+        "name": "Sick Leave",
+        "code": "SL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 10,
+        "used": 0,
+        "remaining": 10
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b453",
+        "name": "Earned Leave",
+        "code": "EL",
+        "isPaid": true,
+        "year": 2027,
+        "allocated": 15,
+        "used": 0,
+        "remaining": 15
+      },
+      {
+        "leaveTypeId": "6b1bd82a7f7b455c4ae8b454",
+        "name": "Unpaid Leave",
+        "code": "UL",
+        "isPaid": false,
+        "year": 2027,
+        "allocated": 0,
+        "used": 0,
+        "remaining": 0
+      }
+    ]
+  },
+  "concurrentRequest1_7d": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd8347f7b455c4ae8b585",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b452",
+          "name": "Sick Leave",
+          "code": "SL",
+          "yearlyLimit": 10,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-09-01T00:00:00.000Z",
+        "endDate": "2027-09-07T00:00:00.000Z",
+        "totalDays": 7,
+        "year": 2027,
+        "reason": "Concurrent Sick Leave A (7d)",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:02:12.811Z",
+        "updatedAt": "2026-12-11T11:02:12.811Z",
+        "__v": 0
+      }
+    }
+  },
+  "concurrentRequest2_7d": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd8347f7b455c4ae8b583",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b452",
+          "name": "Sick Leave",
+          "code": "SL",
+          "yearlyLimit": 10,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-09-10T00:00:00.000Z",
+        "endDate": "2027-09-16T00:00:00.000Z",
+        "totalDays": 7,
+        "year": 2027,
+        "reason": "Concurrent Sick Leave B (7d)",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:02:12.809Z",
+        "updatedAt": "2026-12-11T11:02:12.809Z",
+        "__v": 0
+      }
+    }
+  },
+  "dbLeavesCreated": [
+    {
+      "_id": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 52,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 181,
+          "11": 133
+        }
+      },
+      "employee": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 43,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 180,
+          "11": 95
+        }
+      },
+      "leaveType": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 42,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 180,
+          "11": 82
+        }
+      },
+      "startDate": "2027-09-01T00:00:00.000Z",
+      "endDate": "2027-09-07T00:00:00.000Z",
+      "totalDays": 7,
+      "year": 2027,
+      "reason": "Concurrent Sick Leave A (7d)",
+      "status": "Pending",
+      "reviewedBy": null,
+      "reviewComment": "",
+      "reviewedAt": null,
+      "createdAt": "2026-12-11T11:02:12.811Z",
+      "updatedAt": "2026-12-11T11:02:12.811Z",
+      "__v": 0
+    },
+    {
+      "_id": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 52,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 181,
+          "11": 131
+        }
+      },
+      "employee": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 43,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 180,
+          "11": 95
+        }
+      },
+      "leaveType": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 42,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 180,
+          "11": 82
+        }
+      },
+      "startDate": "2027-09-10T00:00:00.000Z",
+      "endDate": "2027-09-16T00:00:00.000Z",
+      "totalDays": 7,
+      "year": 2027,
+      "reason": "Concurrent Sick Leave B (7d)",
+      "status": "Pending",
+      "reviewedBy": null,
+      "reviewComment": "",
+      "reviewedAt": null,
+      "createdAt": "2026-12-11T11:02:12.809Z",
+      "updatedAt": "2026-12-11T11:02:12.809Z",
+      "__v": 0
+    }
+  ],
+  "totalConcurrentPendingDays": 14
+}

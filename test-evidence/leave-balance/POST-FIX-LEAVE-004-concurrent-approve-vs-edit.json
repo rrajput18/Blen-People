@@ -1,0 +1,172 @@
+{
+  "approve": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Leave request approved successfully",
+      "data": {
+        "_id": "6b1bd8d3318059a69a51592f",
+        "employee": {
+          "_id": "6b1bd8d1318059a69a5158f7",
+          "name": "Employee QA",
+          "email": "emp.reg@qa-blen.test",
+          "department": {
+            "_id": "6b1bd8d0318059a69a5158ea",
+            "name": "QA Eng",
+            "code": "QAE"
+          },
+          "designation": "",
+          "manager": "6b1bd8d0318059a69a5158f4",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd8d0318059a69a5158ed",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-10-04T00:00:00.000Z",
+        "endDate": "2027-10-08T00:00:00.000Z",
+        "totalDays": 5,
+        "year": 2027,
+        "reason": "Edit to 5d",
+        "status": "Approved",
+        "reviewedBy": {
+          "_id": "6b1bd8d0318059a69a5158f4",
+          "name": "Manager QA",
+          "email": "mgr.reg@qa-blen.test",
+          "designation": "",
+          "role": "manager"
+        },
+        "reviewComment": "Approved",
+        "reviewedAt": "2026-12-11T11:04:52.326Z",
+        "createdAt": "2026-12-11T11:04:51.004Z",
+        "updatedAt": "2026-12-11T11:04:52.326Z",
+        "__v": 0
+      }
+    }
+  },
+  "edit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Leave request updated successfully",
+      "data": {
+        "_id": "6b1bd8d3318059a69a51592f",
+        "employee": {
+          "_id": "6b1bd8d1318059a69a5158f7",
+          "name": "Employee QA",
+          "email": "emp.reg@qa-blen.test",
+          "department": {
+            "_id": "6b1bd8d0318059a69a5158ea",
+            "name": "QA Eng",
+            "code": "QAE"
+          },
+          "designation": "",
+          "manager": "6b1bd8d0318059a69a5158f4",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd8d0318059a69a5158ed",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-10-04T00:00:00.000Z",
+        "endDate": "2027-10-08T00:00:00.000Z",
+        "totalDays": 5,
+        "year": 2027,
+        "reason": "Edit to 5d",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:04:51.004Z",
+        "updatedAt": "2026-12-11T11:04:51.829Z",
+        "__v": 0
+      }
+    }
+  },
+  "dbLeaveAfter": {
+    "_id": {
+      "buffer": {
+        "0": 107,
+        "1": 27,
+        "2": 216,
+        "3": 211,
+        "4": 49,
+        "5": 128,
+        "6": 89,
+        "7": 166,
+        "8": 154,
+        "9": 81,
+        "10": 89,
+        "11": 47
+      }
+    },
+    "employee": {
+      "buffer": {
+        "0": 107,
+        "1": 27,
+        "2": 216,
+        "3": 209,
+        "4": 49,
+        "5": 128,
+        "6": 89,
+        "7": 166,
+        "8": 154,
+        "9": 81,
+        "10": 88,
+        "11": 247
+      }
+    },
+    "leaveType": {
+      "buffer": {
+        "0": 107,
+        "1": 27,
+        "2": 216,
+        "3": 208,
+        "4": 49,
+        "5": 128,
+        "6": 89,
+        "7": 166,
+        "8": 154,
+        "9": 81,
+        "10": 88,
+        "11": 237
+      }
+    },
+    "startDate": "2027-10-04T00:00:00.000Z",
+    "endDate": "2027-10-08T00:00:00.000Z",
+    "totalDays": 5,
+    "year": 2027,
+    "reason": "Edit to 5d",
+    "status": "Approved",
+    "reviewedBy": {
+      "buffer": {
+        "0": 107,
+        "1": 27,
+        "2": 216,
+        "3": 208,
+        "4": 49,
+        "5": 128,
+        "6": 89,
+        "7": 166,
+        "8": 154,
+        "9": 81,
+        "10": 88,
+        "11": 244
+      }
+    },
+    "reviewComment": "Approved",
+    "reviewedAt": "2026-12-11T11:04:52.326Z",
+    "createdAt": "2026-12-11T11:04:51.004Z",
+    "updatedAt": "2026-12-11T11:04:52.326Z",
+    "__v": 0
+  },
+  "clUsed": 5
+}

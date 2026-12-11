@@ -1,0 +1,309 @@
+{
+  "empCDetail": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "message": "Access denied: employee is not assigned to your team"
+    }
+  },
+  "empCAttendance": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "message": "Access denied: requested employee is not assigned to your team"
+    }
+  },
+  "empCLeaveApprove": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "message": "Access denied: you can only review leave requests for your assigned team"
+    }
+  },
+  "adminDash": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "message": "Access denied: you do not have permission to perform this action."
+    }
+  },
+  "inactiveQuery": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Employees fetched successfully",
+      "data": [
+        {
+          "_id": "6b1bd82b7f7b455c4ae8b461",
+          "name": "Employee B",
+          "email": "emp.b@qa-blen.test",
+          "phone": "",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE",
+            "isActive": true
+          },
+          "designation": "Developer",
+          "role": "employee",
+          "manager": {
+            "_id": "6b1bd82b7f7b455c4ae8b45b",
+            "name": "Manager A",
+            "email": "manager.a@qa-blen.test",
+            "designation": "Engineering Manager",
+            "role": "manager"
+          },
+          "joiningDate": "2025-01-10T00:00:00.000Z",
+          "status": "active",
+          "leaveBalances": [
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b451",
+                "name": "Casual Leave",
+                "code": "CL",
+                "yearlyLimit": 12,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2026,
+              "allocated": 12,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b452",
+                "name": "Sick Leave",
+                "code": "SL",
+                "yearlyLimit": 10,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2026,
+              "allocated": 10,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b453",
+                "name": "Earned Leave",
+                "code": "EL",
+                "yearlyLimit": 15,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2026,
+              "allocated": 15,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b454",
+                "name": "Unpaid Leave",
+                "code": "UL",
+                "yearlyLimit": 0,
+                "isPaid": false,
+                "isActive": true
+              },
+              "year": 2026,
+              "allocated": 0,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b451",
+                "name": "Casual Leave",
+                "code": "CL",
+                "yearlyLimit": 12,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2027,
+              "allocated": 12,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b452",
+                "name": "Sick Leave",
+                "code": "SL",
+                "yearlyLimit": 10,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2027,
+              "allocated": 10,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b453",
+                "name": "Earned Leave",
+                "code": "EL",
+                "yearlyLimit": 15,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2027,
+              "allocated": 15,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b454",
+                "name": "Unpaid Leave",
+                "code": "UL",
+                "yearlyLimit": 0,
+                "isPaid": false,
+                "isActive": true
+              },
+              "year": 2027,
+              "allocated": 0,
+              "used": 0
+            }
+          ],
+          "createdAt": "2026-12-11T11:02:03.468Z",
+          "updatedAt": "2026-12-11T11:02:03.468Z",
+          "__v": 0
+        },
+        {
+          "_id": "6b1bd82b7f7b455c4ae8b45f",
+          "name": "Employee A",
+          "email": "emp.a@qa-blen.test",
+          "phone": "",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE",
+            "isActive": true
+          },
+          "designation": "Developer",
+          "role": "employee",
+          "manager": {
+            "_id": "6b1bd82b7f7b455c4ae8b45b",
+            "name": "Manager A",
+            "email": "manager.a@qa-blen.test",
+            "designation": "Engineering Manager",
+            "role": "manager"
+          },
+          "joiningDate": "2025-01-10T00:00:00.000Z",
+          "status": "active",
+          "leaveBalances": [
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b451",
+                "name": "Casual Leave",
+                "code": "CL",
+                "yearlyLimit": 12,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2026,
+              "allocated": 12,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b452",
+                "name": "Sick Leave",
+                "code": "SL",
+                "yearlyLimit": 10,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2026,
+              "allocated": 10,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b453",
+                "name": "Earned Leave",
+                "code": "EL",
+                "yearlyLimit": 15,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2026,
+              "allocated": 15,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b454",
+                "name": "Unpaid Leave",
+                "code": "UL",
+                "yearlyLimit": 0,
+                "isPaid": false,
+                "isActive": true
+              },
+              "year": 2026,
+              "allocated": 0,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b451",
+                "name": "Casual Leave",
+                "code": "CL",
+                "yearlyLimit": 12,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2027,
+              "allocated": 12,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b452",
+                "name": "Sick Leave",
+                "code": "SL",
+                "yearlyLimit": 10,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2027,
+              "allocated": 10,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b453",
+                "name": "Earned Leave",
+                "code": "EL",
+                "yearlyLimit": 15,
+                "isPaid": true,
+                "isActive": true
+              },
+              "year": 2027,
+              "allocated": 15,
+              "used": 0
+            },
+            {
+              "leaveType": {
+                "_id": "6b1bd82a7f7b455c4ae8b454",
+                "name": "Unpaid Leave",
+                "code": "UL",
+                "yearlyLimit": 0,
+                "isPaid": false,
+                "isActive": true
+              },
+              "year": 2027,
+              "allocated": 0,
+              "used": 0
+            }
+          ],
+          "createdAt": "2026-12-11T11:02:03.357Z",
+          "updatedAt": "2026-12-11T11:02:03.357Z",
+          "__v": 0
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  }
+}

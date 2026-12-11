@@ -1,0 +1,220 @@
+{
+  "baseAug10_12": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd8d5318059a69a515967",
+        "employee": {
+          "_id": "6b1bd8d1318059a69a5158f7",
+          "name": "Employee QA",
+          "email": "emp.reg@qa-blen.test",
+          "department": {
+            "_id": "6b1bd8d0318059a69a5158ea",
+            "name": "QA Eng",
+            "code": "QAE"
+          },
+          "designation": "",
+          "manager": "6b1bd8d0318059a69a5158f4",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd8d0318059a69a5158ef",
+          "name": "Unpaid Leave",
+          "code": "UL",
+          "yearlyLimit": 0,
+          "isPaid": false,
+          "isActive": true
+        },
+        "startDate": "2027-08-10T00:00:00.000Z",
+        "endDate": "2027-08-12T00:00:00.000Z",
+        "totalDays": 3,
+        "year": 2027,
+        "reason": "Base Aug 10-12",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:04:53.086Z",
+        "updatedAt": "2026-12-11T11:04:53.086Z",
+        "__v": 0
+      }
+    }
+  },
+  "aug11_13": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "message": "You already have an overlapping leave request for the selected dates"
+    }
+  },
+  "aug12_14": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "message": "You already have an overlapping leave request for the selected dates"
+    }
+  },
+  "aug08_10": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "message": "You already have an overlapping leave request for the selected dates"
+    }
+  },
+  "aug13_15_valid": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd8d6318059a69a51598c",
+        "employee": {
+          "_id": "6b1bd8d1318059a69a5158f7",
+          "name": "Employee QA",
+          "email": "emp.reg@qa-blen.test",
+          "department": {
+            "_id": "6b1bd8d0318059a69a5158ea",
+            "name": "QA Eng",
+            "code": "QAE"
+          },
+          "designation": "",
+          "manager": "6b1bd8d0318059a69a5158f4",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd8d0318059a69a5158ef",
+          "name": "Unpaid Leave",
+          "code": "UL",
+          "yearlyLimit": 0,
+          "isPaid": false,
+          "isActive": true
+        },
+        "startDate": "2027-08-13T00:00:00.000Z",
+        "endDate": "2027-08-15T00:00:00.000Z",
+        "totalDays": 3,
+        "year": 2027,
+        "reason": "Valid after 13-15",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:04:54.611Z",
+        "updatedAt": "2026-12-11T11:04:54.611Z",
+        "__v": 0
+      }
+    }
+  },
+  "aug05_09_valid": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd8d7318059a69a51599c",
+        "employee": {
+          "_id": "6b1bd8d1318059a69a5158f7",
+          "name": "Employee QA",
+          "email": "emp.reg@qa-blen.test",
+          "department": {
+            "_id": "6b1bd8d0318059a69a5158ea",
+            "name": "QA Eng",
+            "code": "QAE"
+          },
+          "designation": "",
+          "manager": "6b1bd8d0318059a69a5158f4",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd8d0318059a69a5158ef",
+          "name": "Unpaid Leave",
+          "code": "UL",
+          "yearlyLimit": 0,
+          "isPaid": false,
+          "isActive": true
+        },
+        "startDate": "2027-08-05T00:00:00.000Z",
+        "endDate": "2027-08-09T00:00:00.000Z",
+        "totalDays": 5,
+        "year": 2027,
+        "reason": "Valid before 05-09",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:04:55.175Z",
+        "updatedAt": "2026-12-11T11:04:55.175Z",
+        "__v": 0
+      }
+    }
+  },
+  "concurrentOverlapStatuses": [
+    201,
+    409
+  ],
+  "concurrentDbDocs": [
+    {
+      "_id": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 216,
+          "4": 49,
+          "5": 128,
+          "6": 89,
+          "7": 166,
+          "8": 154,
+          "9": 81,
+          "10": 89,
+          "11": 178
+        }
+      },
+      "employee": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 209,
+          "4": 49,
+          "5": 128,
+          "6": 89,
+          "7": 166,
+          "8": 154,
+          "9": 81,
+          "10": 88,
+          "11": 247
+        }
+      },
+      "leaveType": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 208,
+          "4": 49,
+          "5": 128,
+          "6": 89,
+          "7": 166,
+          "8": 154,
+          "9": 81,
+          "10": 88,
+          "11": 239
+        }
+      },
+      "startDate": "2027-11-10T00:00:00.000Z",
+      "endDate": "2027-11-12T00:00:00.000Z",
+      "totalDays": 3,
+      "year": 2027,
+      "reason": "Conc overlap 1",
+      "status": "Pending",
+      "reviewedBy": null,
+      "reviewComment": "",
+      "reviewedAt": null,
+      "createdAt": "2026-12-11T11:04:56.176Z",
+      "updatedAt": "2026-12-11T11:04:56.176Z",
+      "__v": 0
+    }
+  ]
+}

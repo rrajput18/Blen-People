@@ -1,0 +1,11 @@
+{
+  "databaseName": "blen_people_qa_test",
+  "countsAtEnd": {
+    "users": 7,
+    "departments": 2,
+    "leaveTypes": 4,
+    "attendance": 1,
+    "leaveRequests": 7,
+    "notifications": 19
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "checkoutBeforeCheckin": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "message": "Cannot check out before checking in"
+    }
+  },
+  "concurrentCheckIn": [
+    {
+      "status": 409,
+      "body": {
+        "success": false,
+        "message": "You have already checked in today"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "success": true,
+        "message": "Checked in successfully",
+        "data": {
+          "employee": "6b1bd82b7f7b455c4ae8b45f",
+          "date": "2026-12-11",
+          "checkInTime": "2026-12-11T11:02:21.183Z",
+          "checkOutTime": null,
+          "workingMinutes": 0,
+          "status": "Late",
+          "notes": "Concurrent check-in 2",
+          "_id": "6b1bd83d7f7b455c4ae8b650",
+          "createdAt": "2026-12-11T11:02:21.320Z",
+          "updatedAt": "2026-12-11T11:02:21.320Z",
+          "__v": 0,
+          "workingHoursFormatted": "0h 0m",
+          "id": "6b1bd83d7f7b455c4ae8b650"
+        }
+      }
+    }
+  ],
+  "dbAfterCheckIn": [
+    {
+      "_id": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 61,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 182,
+          "11": 80
+        }
+      },
+      "employee": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 43,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 180,
+          "11": 95
+        }
+      },
+      "date": "2026-12-11",
+      "checkInTime": "2026-12-11T11:02:21.183Z",
+      "checkOutTime": null,
+      "workingMinutes": 0,
+      "status": "Late",
+      "notes": "Concurrent check-in 2",
+      "createdAt": "2026-12-11T11:02:21.320Z",
+      "updatedAt": "2026-12-11T11:02:21.320Z",
+      "__v": 0
+    }
+  ],
+  "concurrentCheckOut": [
+    {
+      "status": 409,
+      "body": {
+        "success": false,
+        "message": "You have already checked out today"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "message": "Checked out successfully",
+        "data": {
+          "_id": "6b1bd83d7f7b455c4ae8b650",
+          "employee": "6b1bd82b7f7b455c4ae8b45f",
+          "date": "2026-12-11",
+          "checkInTime": "2026-12-11T11:02:21.183Z",
+          "checkOutTime": "2026-12-11T11:02:21.742Z",
+          "workingMinutes": 0,
+          "status": "Half Day",
+          "notes": "Concurrent check-in 2 | Checkout 2",
+          "createdAt": "2026-12-11T11:02:21.320Z",
+          "updatedAt": "2026-12-11T11:02:21.983Z",
+          "__v": 0,
+          "workingHoursFormatted": "0h 0m",
+          "id": "6b1bd83d7f7b455c4ae8b650"
+        }
+      }
+    }
+  ],
+  "dbAfterCheckOut": [
+    {
+      "_id": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 61,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 182,
+          "11": 80
+        }
+      },
+      "employee": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 43,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 180,
+          "11": 95
+        }
+      },
+      "date": "2026-12-11",
+      "checkInTime": "2026-12-11T11:02:21.183Z",
+      "checkOutTime": "2026-12-11T11:02:21.742Z",
+      "workingMinutes": 0,
+      "status": "Half Day",
+      "notes": "Concurrent check-in 2 | Checkout 2",
+      "createdAt": "2026-12-11T11:02:21.320Z",
+      "updatedAt": "2026-12-11T11:02:21.983Z",
+      "__v": 0
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "baseAug10_12": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd83a7f7b455c4ae8b5ea",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b461",
+          "name": "Employee B",
+          "email": "emp.b@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b451",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-08-10T00:00:00.000Z",
+        "endDate": "2027-08-12T00:00:00.000Z",
+        "totalDays": 3,
+        "year": 2027,
+        "reason": "Base Aug 10-12 leave",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:02:18.321Z",
+        "updatedAt": "2026-12-11T11:02:18.321Z",
+        "__v": 0
+      }
+    }
+  },
+  "aug11_13": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "message": "You already have an overlapping leave request for the selected dates"
+    }
+  },
+  "aug12_14": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "message": "You already have an overlapping leave request for the selected dates"
+    }
+  },
+  "aug08_10": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "message": "You already have an overlapping leave request for the selected dates"
+    }
+  },
+  "aug13_15_valid": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "message": "Leave request created successfully",
+      "data": {
+        "_id": "6b1bd83b7f7b455c4ae8b60d",
+        "employee": {
+          "_id": "6b1bd82b7f7b455c4ae8b461",
+          "name": "Employee B",
+          "email": "emp.b@qa-blen.test",
+          "department": {
+            "_id": "6b1bd82a7f7b455c4ae8b44d",
+            "name": "QA Engineering",
+            "code": "QAE"
+          },
+          "designation": "Developer",
+          "manager": "6b1bd82b7f7b455c4ae8b45b",
+          "status": "active"
+        },
+        "leaveType": {
+          "_id": "6b1bd82a7f7b455c4ae8b451",
+          "name": "Casual Leave",
+          "code": "CL",
+          "yearlyLimit": 12,
+          "isPaid": true,
+          "isActive": true
+        },
+        "startDate": "2027-08-13T00:00:00.000Z",
+        "endDate": "2027-08-15T00:00:00.000Z",
+        "totalDays": 3,
+        "year": 2027,
+        "reason": "Non-overlap after 13-15",
+        "status": "Pending",
+        "reviewedBy": null,
+        "reviewComment": "",
+        "reviewedAt": null,
+        "createdAt": "2026-12-11T11:02:19.274Z",
+        "updatedAt": "2026-12-11T11:02:19.274Z",
+        "__v": 0
+      }
+    }
+  },
+  "aug05_09_valid": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "message": "Insufficient leave balance. Available: 4 day(s), requested: 5 day(s)"
+    }
+  },
+  "concurrentOverlapStatuses": [
+    201,
+    201
+  ],
+  "concurrentEmpCDbDocs": [
+    {
+      "_id": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 60,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 182,
+          "11": 46
+        }
+      },
+      "employee": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 43,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 180,
+          "11": 99
+        }
+      },
+      "leaveType": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 42,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 180,
+          "11": 81
+        }
+      },
+      "startDate": "2027-11-10T00:00:00.000Z",
+      "endDate": "2027-11-12T00:00:00.000Z",
+      "totalDays": 3,
+      "year": 2027,
+      "reason": "Concurrent overlap 1",
+      "status": "Pending",
+      "reviewedBy": null,
+      "reviewComment": "",
+      "reviewedAt": null,
+      "createdAt": "2026-12-11T11:02:20.035Z",
+      "updatedAt": "2026-12-11T11:02:20.035Z",
+      "__v": 0
+    },
+    {
+      "_id": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 60,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 182,
+          "11": 48
+        }
+      },
+      "employee": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 43,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 180,
+          "11": 99
+        }
+      },
+      "leaveType": {
+        "buffer": {
+          "0": 107,
+          "1": 27,
+          "2": 216,
+          "3": 42,
+          "4": 127,
+          "5": 123,
+          "6": 69,
+          "7": 92,
+          "8": 74,
+          "9": 232,
+          "10": 180,
+          "11": 81
+        }
+      },
+      "startDate": "2027-11-11T00:00:00.000Z",
+      "endDate": "2027-11-13T00:00:00.000Z",
+      "totalDays": 3,
+      "year": 2027,
+      "reason": "Concurrent overlap 2",
+      "status": "Pending",
+      "reviewedBy": null,
+      "reviewComment": "",
+      "reviewedAt": null,
+      "createdAt": "2026-12-11T11:02:20.071Z",
+      "updatedAt": "2026-12-11T11:02:20.071Z",
+      "__v": 0
+    }
+  ]
+}

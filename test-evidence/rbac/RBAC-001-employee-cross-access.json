@@ -1,0 +1,16 @@
+{
+  "employeeEndpoint": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "message": "Access denied: you do not have permission to perform this action."
+    }
+  },
+  "leaveEndpoint": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "message": "Access denied: you can only access your own records."
+    }
+  }
+}

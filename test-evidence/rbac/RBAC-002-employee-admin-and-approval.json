@@ -1,0 +1,23 @@
+{
+  "adminDash": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "message": "Access denied: you do not have permission to perform this action."
+    }
+  },
+  "createEmp": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "message": "Access denied: you do not have permission to perform this action."
+    }
+  },
+  "approveLeave": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "message": "Access denied: you do not have permission to perform this action."
+    }
+  }
+}

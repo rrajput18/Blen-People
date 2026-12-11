@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "seed": "node src/config/seed.js"
+    "seed": "node src/config/seed.js",
+    "test": "node --test tests/deep_audit.test.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

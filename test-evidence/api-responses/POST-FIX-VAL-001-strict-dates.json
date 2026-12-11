@@ -1,0 +1,19 @@
+{
+  "feb30Response": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "message": "Invalid start date",
+      "errors": [
+        {
+          "field": "startDate",
+          "message": "Invalid start date"
+        },
+        {
+          "field": "endDate",
+          "message": "Invalid end date"
+        }
+      ]
+    }
+  }
+}
