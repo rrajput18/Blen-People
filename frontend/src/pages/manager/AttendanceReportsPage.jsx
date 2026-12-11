@@ -51,7 +51,7 @@ const createInitialFilters = () => {
 };
 
 const AttendanceReportsPage = () => {
-  const { showSuccess, showError } = useToast();
+  const { showToast } = useToast();
   const [draftFilters, setDraftFilters] = useState(() => createInitialFilters());
   const [appliedFilters, setAppliedFilters] = useState(() =>
     createInitialFilters()
@@ -141,7 +141,7 @@ const AttendanceReportsPage = () => {
     const errMsg = validateDateFilters(draftFilters);
     if (errMsg) {
       setValidationError(errMsg);
-      showError(errMsg);
+      showToast(errMsg, 'error');
       return;
     }
     setValidationError('');
@@ -175,7 +175,7 @@ const AttendanceReportsPage = () => {
     const errMsg = validateDateFilters(activeFilters);
     if (errMsg) {
       setValidationError(errMsg);
-      showError(errMsg);
+      showToast(errMsg, 'error');
       return;
     }
 
@@ -201,9 +201,12 @@ const AttendanceReportsPage = () => {
       anchor.remove();
       window.URL.revokeObjectURL(url);
 
-      showSuccess(`Downloaded ${filename}`);
+      showToast(`Downloaded ${filename}`, 'success');
     } catch (err) {
-      showError(err.message || 'Failed to download Excel attendance report');
+      showToast(
+        err.message || 'Failed to download Excel attendance report',
+        'error'
+      );
     } finally {
       setDownloading(false);
     }
@@ -531,7 +534,6 @@ const AttendanceReportsPage = () => {
           data={records}
           rowKey="rowId"
           loading={loading}
-          error={error}
           pagination={pagination}
           onPageChange={setPage}
           emptyTitle="No attendance records match your report criteria"
