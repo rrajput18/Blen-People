@@ -38,7 +38,9 @@ const LeaveBalanceCards = ({ leaveBalances = [] }) => {
                 {isPaid ? remaining : '∞'}
               </span>
               <span className="text-xs text-slate-500">
-                {isPaid ? 'days available' : 'unpaid'}
+                {isPaid
+                  ? `${remaining === 1 ? 'day' : 'days'} available`
+                  : 'unpaid'}
               </span>
             </div>
 

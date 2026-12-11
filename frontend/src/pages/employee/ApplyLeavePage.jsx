@@ -31,9 +31,10 @@ const ApplyLeavePage = () => {
     register,
     handleSubmit,
     watch,
-    setValue,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm({
+    mode: 'onChange',
     defaultValues: {
       leaveType: '',
       startDate: '',
@@ -48,11 +49,14 @@ const ApplyLeavePage = () => {
         const list = res.data || [];
         setLeaveTypes(list);
         if (list[0]?._id) {
-          setValue('leaveType', list[0]._id);
+          reset((prev) => ({
+            ...prev,
+            leaveType: prev.leaveType || list[0]._id,
+          }));
         }
       })
       .catch(() => {});
-  }, [setValue]);
+  }, [reset]);
 
   const selectedTypeId = watch('leaveType');
   const startDate = watch('startDate');
@@ -149,8 +153,10 @@ const ApplyLeavePage = () => {
               </label>
               <input
                 type="date"
+                min={startDate || undefined}
                 {...register('endDate', {
                   required: 'End date is required',
+                  deps: ['startDate'],
                   validate: (val) =>
                     !startDate ||
                     val >= startDate ||

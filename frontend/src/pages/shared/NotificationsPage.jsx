@@ -72,7 +72,13 @@ const NotificationsPage = () => {
     <div className="space-y-6">
       <PageHeader
         title="Notifications"
-        subtitle={`${unreadCount} unread notification${unreadCount === 1 ? '' : 's'} across your workspace.`}
+        subtitle={
+          loading
+            ? 'Loading notifications...'
+            : `${unreadCount} unread notification${
+                unreadCount === 1 ? '' : 's'
+              } across your workspace.`
+        }
         actions={
           <>
             <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
@@ -173,6 +179,7 @@ const NotificationsPage = () => {
                   <Button
                     variant="ghost"
                     size="sm"
+                    className="whitespace-nowrap shrink-0"
                     onClick={() => handleMarkRead(item._id)}
                   >
                     <Check className="h-3.5 w-3.5" />

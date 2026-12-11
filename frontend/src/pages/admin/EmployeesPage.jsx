@@ -133,9 +133,18 @@ const EmployeesPage = () => {
     },
     {
       key: 'department',
-      header: 'Department',
+      header: 'Dept & Manager',
       cellClassName: 'text-xs text-slate-700',
-      render: (emp) => emp.department?.name || '-',
+      render: (emp) => (
+        <div>
+          <div className="font-medium text-slate-800">
+            {emp.department?.name || '-'}
+          </div>
+          <div className="text-[11px] text-slate-500">
+            Mgr: {emp.manager?.name || '-'}
+          </div>
+        </div>
+      ),
     },
     {
       key: 'role',
@@ -145,12 +154,6 @@ const EmployeesPage = () => {
           {emp.role}
         </span>
       ),
-    },
-    {
-      key: 'manager',
-      header: 'Manager',
-      cellClassName: 'text-xs text-slate-700',
-      render: (emp) => emp.manager?.name || '-',
     },
     {
       key: 'joiningDate',
@@ -171,10 +174,11 @@ const EmployeesPage = () => {
       render: (emp) => {
         const isSelf = emp._id === currentUser?._id;
         return (
-          <div className="inline-flex items-center gap-1.5">
+          <div className="inline-flex items-center gap-1">
             <Button
               variant="ghost"
               size="sm"
+              className="px-2"
               onClick={() => handleViewDetails(emp)}
             >
               <Eye className="h-3.5 w-3.5" />
@@ -183,6 +187,7 @@ const EmployeesPage = () => {
             <Button
               variant="secondary"
               size="sm"
+              className="px-2"
               onClick={() => navigate(`/admin/employees/${emp._id}/edit`)}
             >
               <Pencil className="h-3.5 w-3.5" />
@@ -193,11 +198,11 @@ const EmployeesPage = () => {
                 variant="secondary"
                 size="sm"
                 onClick={() => setTogglingEmployee(emp)}
-                className={
+                className={`px-2 ${
                   emp.status === 'active'
                     ? 'text-rose-700 border-rose-200 hover:bg-rose-50'
                     : 'text-emerald-700 border-emerald-200 hover:bg-emerald-50'
-                }
+                }`}
               >
                 <Power className="h-3.5 w-3.5" />
                 {emp.status === 'active' ? 'Deactivate' : 'Activate'}

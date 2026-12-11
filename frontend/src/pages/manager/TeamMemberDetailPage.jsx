@@ -176,7 +176,9 @@ const TeamMemberDetailPage = () => {
                         <td className="px-5 py-3 tabular-nums text-slate-700">
                           {rec.checkOutTime
                             ? formatMinutesToHours(rec.workingMinutes)
-                            : 'In Progress'}
+                            : rec.checkInTime
+                            ? 'In Progress'
+                            : '-'}
                         </td>
                         <td className="px-5 py-3">
                           <StatusBadge status={rec.status} />

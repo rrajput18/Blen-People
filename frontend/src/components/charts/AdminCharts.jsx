@@ -96,16 +96,22 @@ export const DepartmentEmployeesChart = ({ data = [] }) => (
   <ChartCard
     title="Department Headcount"
     subtitle="Active employees assigned per department"
+    heightClass="h-64"
   >
     {data.length === 0 ? (
       <EmptyChart />
     ) : (
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} barSize={24}>
+        <BarChart data={data} barSize={24} margin={{ bottom: 16, left: -12, right: 8 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
           <XAxis
             dataKey="name"
-            tick={{ fontSize: 11, fill: '#64748B' }}
+            interval={0}
+            height={42}
+            tickFormatter={(val) =>
+              val.length > 14 ? `${val.slice(0, 12)}...` : val
+            }
+            tick={{ fontSize: 10, fill: '#64748B' }}
             axisLine={false}
             tickLine={false}
           />
@@ -202,16 +208,19 @@ export const LeaveUsageChart = ({ data = [] }) => (
   <ChartCard
     title="Leave Usage vs Allocation"
     subtitle="Allocated vs utilized days across active policies"
+    heightClass="h-64"
   >
     {data.length === 0 ? (
       <EmptyChart />
     ) : (
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} barSize={18}>
+        <BarChart data={data} barSize={16} margin={{ bottom: 8, left: -12, right: 8 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
           <XAxis
             dataKey="name"
-            tick={{ fontSize: 11, fill: '#64748B' }}
+            interval={0}
+            tickFormatter={(val) => val.replace(/\s+Leave$/i, '')}
+            tick={{ fontSize: 10, fill: '#64748B' }}
             axisLine={false}
             tickLine={false}
           />

@@ -181,7 +181,7 @@ const EmployeeDashboard = () => {
               const remaining = Math.max(0, allocated - used);
               const pct =
                 isPaid && allocated > 0
-                  ? Math.min(100, Math.round((used / allocated) * 100))
+                  ? Math.min(100, Math.round((remaining / allocated) * 100))
                   : 0;
 
               return (

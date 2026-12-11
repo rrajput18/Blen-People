@@ -61,8 +61,10 @@ const AttendanceTable = ({
       render: (row) =>
         row.checkOutTime ? (
           formatTime(row.checkOutTime)
-        ) : (
+        ) : row.checkInTime ? (
           <span className="text-slate-400">Active shift</span>
+        ) : (
+          <span className="text-slate-400">-</span>
         ),
     },
     {

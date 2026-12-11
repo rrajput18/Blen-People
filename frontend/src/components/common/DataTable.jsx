@@ -36,7 +36,7 @@ const DataTable = ({
                   {columns.map((col) => (
                     <th
                       key={col.key}
-                      className={`px-4 py-3 ${col.headerClassName || ''}`}
+                      className={`px-3 py-2.5 ${col.headerClassName || ''}`}
                     >
                       {col.header}
                     </th>
@@ -55,7 +55,7 @@ const DataTable = ({
                     {columns.map((col) => (
                       <td
                         key={col.key}
-                        className={`px-4 py-3 ${col.cellClassName || ''}`}
+                        className={`px-3 py-2.5 ${col.cellClassName || ''}`}
                       >
                         {col.render ? col.render(row) : row[col.key]}
                       </td>

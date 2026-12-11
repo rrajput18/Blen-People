@@ -47,6 +47,7 @@ const LeaveFormModal = ({
     reset,
     formState: { errors, isSubmitting },
   } = useForm({
+    mode: 'onChange',
     defaultValues: {
       leaveType: '',
       startDate: '',
@@ -158,9 +159,11 @@ const LeaveFormModal = ({
           <Input
             type="date"
             label="End Date"
+            min={startDate || undefined}
             error={errors.endDate?.message}
             {...register('endDate', {
               required: 'End date is required',
+              deps: ['startDate'],
               validate: (val) =>
                 !startDate ||
                 val >= startDate ||

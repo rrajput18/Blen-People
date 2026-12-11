@@ -219,19 +219,11 @@ const MainLayout = () => {
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-2.5 min-w-0"
           >
-            <div className="h-7 w-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-              >
-                <rect x="4" y="4" width="7" height="7" rx="1.5" />
-                <rect x="13" y="4" width="7" height="7" rx="1.5" />
-                <rect x="4" y="13" width="16" height="7" rx="1.5" />
-              </svg>
-            </div>
+            <img
+              src="/favicon.svg"
+              alt="BLEN People logo"
+              className="h-7 w-7 object-contain shrink-0"
+            />
             {!isCollapsed && (
               <div className="truncate">
                 <span className="text-sm font-semibold tracking-tight text-slate-900">

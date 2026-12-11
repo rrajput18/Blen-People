@@ -59,20 +59,12 @@ const LoginPage = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] px-4 py-12">
       <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)] p-7">
-        <div className="flex items-center gap-2.5 mb-6">
-          <div className="h-8 w-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
-            <svg
-              viewBox="0 0 24 24"
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-            >
-              <rect x="4" y="4" width="7" height="7" rx="1.5" />
-              <rect x="13" y="4" width="7" height="7" rx="1.5" />
-              <rect x="4" y="13" width="16" height="7" rx="1.5" />
-            </svg>
-          </div>
+        <div className="flex items-center gap-3 mb-6">
+          <img
+            src="/favicon.svg"
+            alt="BLEN People logo"
+            className="h-9 w-9 object-contain shrink-0"
+          />
           <div>
             <h1 className="text-base font-semibold tracking-tight text-slate-900">
               Sign in to BLEN People

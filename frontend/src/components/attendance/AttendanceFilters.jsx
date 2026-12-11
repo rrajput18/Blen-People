@@ -72,6 +72,7 @@ const AttendanceFilters = ({
         <Input
           type="date"
           label="To Date"
+          min={filters.startDate || undefined}
           value={filters.endDate || ''}
           onChange={(e) => handleField('endDate', e.target.value)}
         />

@@ -34,10 +34,12 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('blen_user', JSON.stringify(freshUser));
       }
       return freshUser;
-    } catch {
-      localStorage.removeItem('blen_token');
-      localStorage.removeItem('blen_user');
-      setUser(null);
+    } catch (err) {
+      if (err?.status === 401 || err?.status === 403) {
+        localStorage.removeItem('blen_token');
+        localStorage.removeItem('blen_user');
+        setUser(null);
+      }
       return null;
     } finally {
       setLoading(false);

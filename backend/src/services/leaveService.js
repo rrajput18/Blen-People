@@ -1,3 +1,4 @@
+import env from '../config/env.js';
 import { LeaveRequest, LeaveType, User } from '../models/index.js';
 import {
   assertCanAccessEmployee,
@@ -6,6 +7,7 @@ import {
 import AppError from '../utils/AppError.js';
 import {
   calculateInclusiveLeaveDays,
+  getDateYMDInTimezone,
   getYearFromDate,
   normalizeToUTCMidnight,
 } from '../utils/dateUtils.js';
@@ -574,8 +576,12 @@ export const cancelLeaveRequest = async (leaveId, currentUser) => {
     }
 
     if (leave.status === 'Approved') {
-      const todayUTC = normalizeToUTCMidnight(new Date());
-      if (todayUTC >= leave.startDate) {
+      const todayCompanyYMD = getDateYMDInTimezone(
+        new Date(),
+        env.companyTimezone
+      );
+      const todayCompanyMidnight = normalizeToUTCMidnight(todayCompanyYMD);
+      if (todayCompanyMidnight >= leave.startDate) {
         throw new AppError(
           'Cannot cancel an approved leave that has already started',
           400

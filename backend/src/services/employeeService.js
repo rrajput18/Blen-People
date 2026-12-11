@@ -81,7 +81,11 @@ export const listEmployees = async (query, currentUser) => {
     filter.role = query.role;
   }
 
-  if (query.status && ['active', 'inactive'].includes(query.status)) {
+  if (
+    currentUser.role !== 'manager' &&
+    query.status &&
+    ['active', 'inactive'].includes(query.status)
+  ) {
     filter.status = query.status;
   }
 
