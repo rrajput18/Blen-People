@@ -11,6 +11,7 @@ import LeaveBalancePage from '../pages/employee/LeaveBalancePage';
 import ManagerDashboard from '../pages/manager/ManagerDashboard';
 import TeamMembersPage from '../pages/manager/TeamMembersPage';
 import TeamMemberDetailPage from '../pages/manager/TeamMemberDetailPage';
+import AttendanceReportsPage from '../pages/manager/AttendanceReportsPage';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import EmployeesPage from '../pages/admin/EmployeesPage';
 import EmployeeFormPage from '../pages/admin/EmployeeFormPage';
@@ -72,6 +73,14 @@ const AppRoutes = () => {
           element={
             <RoleRoute allowedRoles={['manager']}>
               <AttendanceManagementPage mode="manager" />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/manager/attendance-reports"
+          element={
+            <RoleRoute allowedRoles={['manager']}>
+              <AttendanceReportsPage />
             </RoleRoute>
           }
         />

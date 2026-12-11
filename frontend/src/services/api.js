@@ -23,7 +23,7 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     const status = error.response?.status || 0;
     const requestUrl = error.config?.url || '';
 
@@ -35,13 +35,26 @@ api.interceptors.response.use(
       }
     }
 
+    let responseData = error.response?.data;
+    if (
+      responseData instanceof Blob &&
+      responseData.type?.includes('application/json')
+    ) {
+      try {
+        const text = await responseData.text();
+        responseData = JSON.parse(text);
+      } catch {
+        responseData = null;
+      }
+    }
+
     const normalizedError = {
       status,
       message:
-        error.response?.data?.message ||
+        responseData?.message ||
         error.message ||
         'An unexpected network error occurred',
-      errors: error.response?.data?.errors || null,
+      errors: responseData?.errors || null,
     };
     return Promise.reject(normalizedError);
   }

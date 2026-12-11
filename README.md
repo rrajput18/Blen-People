@@ -15,6 +15,7 @@ A full-stack HR SaaS web application built with **React + Vite + Tailwind CSS**,
 ### Manager
 - **Team Dashboard:** Live team headcount, present/late/absent today counts, today's team attendance roster, and one-click pending leave approvals.
 - **Team Operations:** View and filter team attendance, review team leave requests (approve/reject with mandatory rejection reason), and inspect assigned team member details (profile, balances, recent attendance).
+- **Attendance Reports & Excel Export:** Dedicated Manager reporting page (`/manager/attendance-reports`) with custom date range, team employee, department (shown when team spans multiple departments), and status filters, sortable/paginated preview, and two-sheet `.xlsx` download (`Attendance Details` + `Attendance Summary` via streaming ExcelJS).
 - **Strict Team Scoping:** Backend RBAC restricts managers solely to active employees directly assigned to them.
 
 ### Admin
@@ -28,7 +29,7 @@ A full-stack HR SaaS web application built with **React + Vite + Tailwind CSS**,
 ## Tech Stack
 
 - **Frontend:** React 19, Vite 6, React Router v7, Tailwind CSS v4, Axios, Lucide React, Recharts, React Hook Form
-- **Backend:** Node.js, Express.js, `express-validator`, REST API
+- **Backend:** Node.js, Express.js, `express-validator`, `exceljs`, REST API
 - **Database:** MongoDB, Mongoose ODM
 - **Authentication & Security:** JWT (`jsonwebtoken`), `bcryptjs`, CORS, backend RBAC & session `tokenVersion` invalidation
 
@@ -181,6 +182,8 @@ All responses follow a consistent JSON envelope:
 - `GET /api/attendance/my/today` - Protected (self). Returns today's attendance status & shift rules.
 - `GET /api/attendance/my` - Protected (self). Paginated personal history with `date`, `startDate`, `endDate`, `status`.
 - `GET /api/attendance` - Admin (all) / Manager (assigned team). Supports `employee`, `search`, `department`, `date`, `startDate`, `endDate`, `status`, `page`, `limit`.
+- `GET /api/attendance/report` - Manager only. Generates paginated preview + team/employee summary matching `startDate`, `endDate`, `employeeId`, `departmentId`, `status`, `sortBy`, `sortOrder`, `page`, `limit`.
+- `GET /api/attendance/export` - Manager only. Streams a formatted two-worksheet Excel workbook (`BLEN_Attendance_Report_<start>_to_<end>.xlsx`, MIME `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`) with `Attendance Details` (frozen header, autofilter, status styling) and `Attendance Summary` (KPI formulas & employee-wise breakdown) matching the same team scoping and filters.
 
 ### Leaves (`/api/leaves`)
 - `POST /api/leaves` - Protected. Validates dates, overlap, and paid balance; notifies manager/admin.
@@ -206,7 +209,8 @@ All responses follow a consistent JSON envelope:
    - Shift starts at `09:30` (`COMPANY_TIMEZONE=Asia/Kolkata`) with a `15`-minute grace window (`<= 09:45` $\rightarrow$ `Present`, `> 09:45` $\rightarrow$ `Late`).
    - On check-out, total working minutes `< 240` (`< 4 hours`) reclassifies the day as `Half Day`.
    - Active employees with no check-in record for today are counted as `Absent` in Manager/Admin dashboard summaries.
-   - Monthly attendance percentage counts Monday-Friday elapsed working days in the current month (from joining date if joined mid-month), weighting `Present`/`Late` as `1.0` and `Half Day` as `0.5`.
+   - Manager Attendance Reports & Excel Exports derive daily `Absent` rows (without writing fabricated rows to MongoDB) for elapsed Monday-Friday working days from each employee's joining date through today when no check-in record exists, using `COMPANY_TIMEZONE` (`Asia/Kolkata`).
+   - Attendance percentage uses `Applicable Working Days` as its explicit denominator: `((Present + Late + 0.5 * Half Day) / Applicable Working Days) * 100`.
 2. **Duplicate & Concurrent Attendance:**
    - Enforced at both service level and MongoDB unique index `{ employee: 1, date: 1 }`. Check-out uses an atomic conditional update (`checkOutTime: null`) to prevent race conditions.
 3. **Leave Duration & Balance Rules:**

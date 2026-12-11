@@ -36,3 +36,34 @@ export const getAllAttendanceRequest = async (params = {}) => {
   });
   return response.data;
 };
+
+export const getManagerAttendanceReportRequest = async (params = {}) => {
+  const response = await api.get('/attendance/report', {
+    params: cleanParams(params),
+  });
+  return response.data;
+};
+
+export const exportManagerAttendanceExcelRequest = async (params = {}) => {
+  try {
+    const response = await api.get('/attendance/export', {
+      params: cleanParams(params),
+      responseType: 'blob',
+      timeout: 60000,
+    });
+
+    const disposition = response.headers?.['content-disposition'] || '';
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const filename = match?.[1] || 'BLEN_Attendance_Report.xlsx';
+
+    return {
+      blob: response.data,
+      filename,
+    };
+  } catch (err) {
+    if (err.errors === null && err.status >= 400 && err.message) {
+      throw err;
+    }
+    throw err;
+  }
+};
