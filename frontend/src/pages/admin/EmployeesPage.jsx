@@ -18,7 +18,6 @@ import {
   updateEmployeeStatusRequest,
 } from '../../services/employeeService';
 import { getDepartmentsRequest } from '../../services/departmentService';
-import { formatAttendanceDate } from '../../utils/formatDate';
 
 const INITIAL_FILTERS = {
   search: '',
@@ -122,11 +121,16 @@ const EmployeesPage = () => {
       key: 'name',
       header: 'Employee',
       render: (emp) => (
-        <div>
-          <div className="font-medium text-slate-900">{emp.name}</div>
-          <div className="text-xs text-slate-500">{emp.email}</div>
+        <div className="min-w-0 max-w-[210px]">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="font-medium text-slate-900 truncate">{emp.name}</span>
+            <span className="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium capitalize text-slate-600">
+              {emp.role}
+            </span>
+          </div>
+          <div className="text-xs text-slate-500 truncate">{emp.email}</div>
           {emp.designation && (
-            <div className="text-[11px] text-slate-400">{emp.designation}</div>
+            <div className="text-[11px] text-slate-400 truncate">{emp.designation}</div>
           )}
         </div>
       ),
@@ -137,29 +141,28 @@ const EmployeesPage = () => {
       cellClassName: 'text-xs text-slate-700',
       render: (emp) => (
         <div>
-          <div className="font-medium text-slate-800">
+          <div className="font-medium text-slate-800 whitespace-nowrap">
             {emp.department?.name || '-'}
           </div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-[11px] text-slate-500 whitespace-nowrap">
             Mgr: {emp.manager?.name || '-'}
           </div>
         </div>
       ),
     },
     {
-      key: 'role',
-      header: 'Role',
-      render: (emp) => (
-        <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium capitalize text-slate-700">
-          {emp.role}
-        </span>
-      ),
-    },
-    {
       key: 'joiningDate',
       header: 'Joined',
       cellClassName: 'text-xs text-slate-600 whitespace-nowrap',
-      render: (emp) => formatAttendanceDate(emp.joiningDate),
+      render: (emp) =>
+        emp.joiningDate
+          ? new Intl.DateTimeFormat('en-US', {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+              timeZone: 'UTC',
+            }).format(new Date(emp.joiningDate))
+          : '-',
     },
     {
       key: 'status',
