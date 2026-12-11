@@ -12,7 +12,6 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardCheck,
-  FileSpreadsheet,
   FolderKanban,
   History,
   LayoutDashboard,
@@ -77,7 +76,6 @@ const getNavSectionsForRole = (role) => {
         title: 'Team',
         items: [
           { label: 'Team Attendance', to: '/manager/attendance', icon: Users },
-          { label: 'Attendance Reports', to: '/manager/attendance-reports', icon: FileSpreadsheet },
           { label: 'Team Leaves', to: '/manager/leaves', icon: ClipboardCheck },
           { label: 'Team Members', to: '/manager/team', icon: FolderKanban },
         ],
@@ -138,7 +136,6 @@ const BREADCRUMB_LABELS = {
   notifications: 'Notifications',
   profile: 'Profile',
   manager: 'Manager',
-  'attendance-reports': 'Attendance Reports',
   team: 'Team Members',
   admin: 'Admin',
   employees: 'Employee Management',

@@ -6,11 +6,7 @@ export const notFoundHandler = (req, _res, next) => {
   next(new AppError(`Route not found: ${req.method} ${req.originalUrl}`, 404));
 };
 
-export const errorHandler = (err, _req, res, next) => {
-  if (res.headersSent) {
-    return next(err);
-  }
-
+export const errorHandler = (err, _req, res, _next) => {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal Server Error';
   let errors = err.errors || null;

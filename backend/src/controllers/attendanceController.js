@@ -7,10 +7,6 @@ import {
   getTodayAttendance,
   listAttendanceRecords,
 } from '../services/attendanceService.js';
-import {
-  getManagerAttendanceReportPreview,
-  streamManagerAttendanceExcel,
-} from '../services/attendanceReportService.js';
 
 export const checkIn = asyncHandler(async (req, res) => {
   const attendance = await checkInEmployee(req.user._id, req.body);
@@ -68,23 +64,4 @@ export const getAllAttendance = asyncHandler(async (req, res) => {
     data: records,
     pagination,
   });
-});
-
-export const getManagerAttendanceReport = asyncHandler(async (req, res) => {
-  const result = await getManagerAttendanceReportPreview(req.query, req.user);
-
-  return sendSuccess(res, {
-    statusCode: 200,
-    message: 'Attendance report generated successfully',
-    data: {
-      records: result.records,
-      summary: result.summary,
-      filters: result.filters,
-    },
-    pagination: result.pagination,
-  });
-});
-
-export const exportManagerAttendanceReport = asyncHandler(async (req, res) => {
-  await streamManagerAttendanceExcel(req.query, req.user, res);
 });
