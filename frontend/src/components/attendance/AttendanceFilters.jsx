@@ -14,20 +14,19 @@ const AttendanceFilters = ({
   departments = [],
 }) => {
   const handleField = (key, value) => {
-    if (key === 'date' && value) {
-      onChange({ ...filters, date: value, startDate: '', endDate: '' });
-      return;
-    }
-    if ((key === 'startDate' || key === 'endDate') && value) {
-      onChange({ ...filters, [key]: value, date: '' });
-      return;
-    }
     onChange({ ...filters, [key]: value });
   };
 
+  const gridColsClass =
+    showEmployeeSearch && showDepartmentFilter
+      ? 'lg:grid-cols-6'
+      : showEmployeeSearch
+        ? 'lg:grid-cols-5'
+        : 'lg:grid-cols-4';
+
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+      <div className={`grid grid-cols-1 sm:grid-cols-2 ${gridColsClass} gap-3 items-end`}>
         {showEmployeeSearch && (
           <div className="lg:col-span-2">
             <Input
@@ -54,13 +53,6 @@ const AttendanceFilters = ({
             ))}
           </Select>
         )}
-
-        <Input
-          type="date"
-          label="Exact Date"
-          value={filters.date || ''}
-          onChange={(e) => handleField('date', e.target.value)}
-        />
 
         <Input
           type="date"

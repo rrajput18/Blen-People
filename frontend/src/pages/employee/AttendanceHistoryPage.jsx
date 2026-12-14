@@ -5,7 +5,6 @@ import AttendanceTable from '../../components/attendance/AttendanceTable';
 import { getMyAttendanceRequest } from '../../services/attendanceService';
 
 const INITIAL_FILTERS = {
-  date: '',
   startDate: '',
   endDate: '',
   status: '',

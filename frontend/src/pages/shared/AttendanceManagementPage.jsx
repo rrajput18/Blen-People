@@ -9,7 +9,6 @@ import useDebounce from '../../hooks/useDebounce';
 const INITIAL_FILTERS = {
   search: '',
   department: '',
-  date: '',
   startDate: '',
   endDate: '',
   status: '',
@@ -40,7 +39,6 @@ const AttendanceManagementPage = ({ mode = 'admin' }) => {
       const res = await getAllAttendanceRequest({
         search: debouncedSearch,
         department: isAdmin ? filters.department : '',
-        date: filters.date,
         startDate: filters.startDate,
         endDate: filters.endDate,
         status: filters.status,
@@ -57,7 +55,6 @@ const AttendanceManagementPage = ({ mode = 'admin' }) => {
   }, [
     debouncedSearch,
     filters.department,
-    filters.date,
     filters.startDate,
     filters.endDate,
     filters.status,
